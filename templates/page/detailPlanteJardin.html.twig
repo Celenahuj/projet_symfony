@@ -56,7 +56,7 @@
 
                     {% if planteUtilisateur.photoPersonnelle %}
                         <img
-                            src="{{ asset(planteUtilisateur.photoPersonnelle) }}"
+                            src="{{ path('app_photo_plante_jardin', {id: planteUtilisateur.id}) }}"
                             alt="{{ planteUtilisateur.surnom }}"
                             class="max-h-96 max-w-full rounded-2xl object-contain"
                         >
@@ -230,7 +230,8 @@
 
 {# Popup de modification #}
 {% include 'components/popupModifierPlante.html.twig' with {
-    planteUtilisateur: planteUtilisateur
+    planteUtilisateur: planteUtilisateur,
+    updateForm: updateForm
 } only %}
 
 {% endblock %}

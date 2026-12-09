@@ -5,7 +5,7 @@
 
         {% if planteUtilisateur.photoPersonnelle %}
             <img
-                src="{{ asset(planteUtilisateur.photoPersonnelle) }}"
+                src="{{ path('app_photo_plante_jardin', {id: planteUtilisateur.id}) }}"
                 alt="{{ planteUtilisateur.surnom }}"
                 class="block h-64 w-full object-cover"
             >
@@ -46,7 +46,7 @@
 </div>
 
 {# Popup de confirmation #}
-{% include 'components/Message.html.twig' with {
+{% include 'components/message.html.twig' with {
     id: planteUtilisateur.id,
     titre: 'Supprimer cette plante ?',
     description: 'Cette plante sera retirée de ton jardin.',

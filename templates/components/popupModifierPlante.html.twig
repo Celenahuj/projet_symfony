@@ -1,8 +1,8 @@
 <div
     id="modifier-plante"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4 target:flex"
+    class="fixed inset-0 z-50 {{ updateForm.vars.submitted and not updateForm.vars.valid ? 'flex' : 'hidden' }} items-start justify-center overflow-y-auto bg-black/40 p-3 sm:items-center sm:p-4 target:flex"
 >
-    <div class="w-full max-w-4xl max-h-[95dvh] overflow-y-auto rounded-3xl bg-white p-6 shadow-xl md:p-8">
+    <div class="w-full max-w-5xl rounded-3xl bg-white p-4 shadow-xl sm:p-5 md:p-6">
 
         {# En-tête #}
         <div class="flex items-center justify-between">
@@ -25,107 +25,71 @@
             Personnalisez les informations de votre plante.
         </p>
 
-        <form
-            action="{{ path('app_update_plante_jardin', {
+        {{ form_start(updateForm, {
+            action: path('app_update_plante_jardin', {
                 id: planteUtilisateur.id
-            }) }}"
-            method="POST"
-            enctype="multipart/form-data"
-            class="mt-6"
-        >
-            <input
-                type="hidden"
-                name="_token"
-                value="{{ csrf_token('update_plante_' ~ planteUtilisateur.id) }}"
-            >
+            }),
+            method: 'POST',
+            attr: {class: 'mt-4', enctype: 'multipart/form-data'}
+        }) }}
+            {{ form_errors(updateForm) }}
 
-            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 
                 {# Colonne gauche : photo #}
                 <div class="space-y-4">
 
                     <img
-                        src="{{ asset(planteUtilisateur.photoPersonnelle) }}"
+                        src="{{ path('app_photo_plante_jardin', {id: planteUtilisateur.id}) }}"
                         alt="{{ planteUtilisateur.surnom }}"
-                        class="h-52 w-full rounded-2xl object-cover"
+                        class="h-40 w-full rounded-2xl object-cover sm:h-44"
                     >
 
                     <label
-                        for="photo-plante"
-                        class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-green-300 px-4 py-4 transition hover:border-green-600 hover:bg-green-50"
+                        for="{{ updateForm.photo.vars.id }}"
+                        class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-green-300 px-4 py-3 font-medium text-green-700 transition hover:border-green-600 hover:bg-green-50"
                     >
                         {{ ux_icon('lucide:camera', {
                             class: 'h-6 w-6 text-green-700'
                         }) }}
 
-                        <span class="font-medium text-green-700">
-                            Changer la photo
-                        </span>
-
+                        <span>Changer la photo</span>
                         <span class="text-center text-sm text-gray-500">
                             JPG, PNG ou WEBP · 5 Mo maximum
                         </span>
                     </label>
-
-                    <input
-                        id="photo-plante"
-                        type="file"
-                        name="photo"
-                        accept="image/jpeg,image/png,image/webp"
-                        class="sr-only"
-                    >
+                    {{ form_widget(updateForm.photo, {attr: {class: 'sr-only', accept: 'image/jpeg,image/png,image/webp'}}) }}
+                    {{ form_errors(updateForm.photo) }}
 
                 </div>
 
                 {# Colonne droite : informations #}
-                <div class="flex flex-col gap-5">
+                <div class="flex flex-col gap-3">
 
                     {# Surnom #}
                     <div class="space-y-2">
-                        <label
-                            for="surnom-plante"
-                            class="block font-medium text-gray-600"
-                        >
-                            Surnom de ma plante
-                        </label>
-
-                        <input
-                            id="surnom-plante"
-                            type="text"
-                            name="surnom"
-                            value="{{ planteUtilisateur.surnom }}"
-                            class="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
-                            required
-                        >
+                        {{ form_label(updateForm.surnom, 'Surnom de ma plante', {label_attr: {class: 'block font-medium text-gray-600'}}) }}
+                        {{ form_widget(updateForm.surnom, {attr: {class: 'w-full rounded-xl border border-gray-200 px-4 py-2.5 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100'}}) }}
+                        {{ form_errors(updateForm.surnom) }}
                     </div>
 
                     {# Notes personnelles #}
                     <div class="flex flex-1 flex-col gap-2">
-                        <label
-                            for="notes-plante"
-                            class="block font-medium text-gray-600"
-                        >
-                            Mes conseils et observations
-                        </label>
-
-                        <textarea
-                            id="notes-plante"
-                            name="notesPersonnelles"
-                            placeholder="Ajoutez vos conseils et observations..."
-                            class="min-h-32 w-full flex-1 resize-none rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
-                        >{{ planteUtilisateur.notesPersonnelles }}</textarea>
+                        {{ form_label(updateForm.notesPersonnelles, 'Mes conseils et observations', {label_attr: {class: 'block font-medium text-gray-600'}}) }}
+                        {{ form_widget(updateForm.notesPersonnelles, {attr: {class: 'min-h-24 w-full flex-1 resize-none rounded-xl border border-gray-200 px-4 py-2.5 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100', placeholder: 'Ajoutez vos conseils et observations...'}}) }}
+                        {{ form_errors(updateForm.notesPersonnelles) }}
                     </div>
 
             </div>
         </div>
             {# Informations d'entretien #}
-        <div class="mt-6 border-t border-gray-100 pt-5">
+        <div class="mt-4 border-t border-gray-100 pt-4">
 
-            <h3 class="mb-4 text-lg font-semibold text-green-950">
+            <h3 class="mb-3 text-lg font-semibold text-green-950">
                 Entretien de ma plante
             </h3>
 
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
 
                 {# Fréquence d'arrosage #}
             <div class="space-y-2">
@@ -134,48 +98,19 @@
                     class: 'h-6 w-6 text-green-700'
                 }) }}
 
-                <label
-                    for="frequence-arrosage"
-                    class="block text-sm font-medium text-gray-600"
-                >
-                    Fréquence d'arrosage
-                </label>
+                {{ form_label(updateForm.frequenceArrosage, 'Fréquence d’arrosage', {label_attr: {class: 'block text-sm font-medium text-gray-600'}}) }}
 
                 <div class="flex gap-2">
 
-                    <input
-                        id="frequence-arrosage"
-                        type="number"
-                        name="frequenceArrosage"
-                        min="1"
-                        placeholder="3"
-                        value="{{ planteUtilisateur.frequenceArrosage }}"
-                        class="w-20 rounded-xl border border-gray-200 px-3 py-3 outline-none focus:border-green-600"
-                    >
-
-                    <select
-                        name="uniteArrosage"
-                        aria-label="Unité d'arrosage"
-                        class="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-3 outline-none focus:border-green-600"
-                    >
-                        <option value="">Unité</option>
-
-                        {% for valeur, label in {
-                            'heure': 'Heure(s)',
-                            'jour': 'Jour(s)',
-                            'semaine': 'Semaine(s)',
-                            'mois': 'Mois'
-                        } %}
-                            <option
-                                value="{{ valeur }}"
-                                {{ planteUtilisateur.uniteArrosage == valeur ? 'selected' : '' }}
-                            >
-                                {{ label }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                    {{ form_widget(updateForm.frequenceArrosage, {attr: {min: '1', max: '365', placeholder: '3', class: 'w-20 rounded-xl border border-gray-200 px-3 py-2.5 outline-none focus:border-green-600'}}) }}
+                    <div class="relative min-w-0 flex-1">
+                        {{ form_widget(updateForm.uniteArrosage, {attr: {'aria-label': 'Unité d’arrosage', class: 'w-full appearance-none rounded-xl border border-gray-200 bg-white px-3 py-2.5 pr-9 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100'}}) }}
+                        {{ ux_icon('lucide:chevron-down', {class: 'pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500'}) }}
+                    </div>
 
                 </div>
+                {{ form_errors(updateForm.frequenceArrosage) }}
+                {{ form_errors(updateForm.uniteArrosage) }}
             </div>
 
                 {# Exposition #}
@@ -185,34 +120,12 @@
                         class: 'h-6 w-6 text-green-700'
                     }) }}
 
-                    <label
-                        for="exposition"
-                        class="block text-sm font-medium text-gray-600"
-                    >
-                        Exposition  
-                    </label>
-
-                    <select
-                        id="exposition"             
-                        name="exposition"
-                        class="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 outline-none focus:border-green-600"
-                    >
-                        <option value="">Non renseignée</option>
-
-                        {% for exposition in [
-                            'Plein soleil',
-                            'Lumière indirecte',
-                            'Mi-ombre',
-                            'Ombre'
-                        ] %}
-                            <option
-                                value="{{ exposition }}"
-                                {{ planteUtilisateur.exposition == exposition ? 'selected' : '' }}
-                            >
-                                {{ exposition }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                    {{ form_label(updateForm.exposition, 'Exposition', {label_attr: {class: 'block text-sm font-medium text-gray-600'}}) }}
+                    <div class="relative">
+                        {{ form_widget(updateForm.exposition, {attr: {class: 'w-full appearance-none rounded-xl border border-gray-200 bg-white px-3 py-2.5 pr-9 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100'}}) }}
+                        {{ ux_icon('lucide:chevron-down', {class: 'pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500'}) }}
+                    </div>
+                    {{ form_errors(updateForm.exposition) }}
 
                 </div>
 
@@ -223,44 +136,33 @@
                         class: 'h-6 w-6 text-green-700'
                     }) }}
 
-                    <label
-                        for="dernier-arrosage"
-                        class="block text-sm font-medium text-gray-600"
-                    >
-                        Dernier arrosage
-                    </label>
+                    {{ form_label(updateForm.dateDernierArrosage, 'Dernier arrosage', {label_attr: {class: 'block text-sm font-medium text-gray-600'}}) }}
 
-                    <input
-                        id="dernier-arrosage"
-                        type="date"
-                        name="dateDernierArrosage"
-                        max="{{ 'now'|date('Y-m-d') }}"
-                        value="{{ planteUtilisateur.dateDernierArrosage ? planteUtilisateur.dateDernierArrosage|date('Y-m-d') : '' }}"
-                        class="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 outline-none focus:border-green-600"
-                    >
+                    {{ form_widget(updateForm.dateDernierArrosage, {attr: {max: 'now'|date('Y-m-d'), class: 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100'}}) }}
+                    {{ form_errors(updateForm.dateDernierArrosage) }}
 
                 </div>
 
                 {# Boutons #}
-                <div class="mt-6 flex justify-end gap-3 border-t border-gray-100 pt-5">
+                <div class="mt-4 flex justify-end gap-3 border-t border-gray-100 pt-4">
 
                     <a
                         href="#"
-                        class="rounded-xl border border-gray-200 px-6 py-3 text-center font-medium text-gray-700 hover:bg-gray-50"
+                        class="rounded-xl border border-gray-200 px-6 py-2.5 text-center font-medium text-gray-700 hover:bg-gray-50"
                     >
                         Annuler
                     </a>
 
                     <button
                         type="submit"
-                        class="cursor-pointer rounded-xl bg-green-800 px-8 py-3 font-medium text-white hover:bg-green-900"
+                        class="cursor-pointer rounded-xl bg-green-800 px-8 py-2.5 font-medium text-white hover:bg-green-900"
                     >
                         Enregistrer
                     </button>
 
                 </div>
 
-            </form>
+            {{ form_end(updateForm) }}
         </div>
     </div>
 </div>

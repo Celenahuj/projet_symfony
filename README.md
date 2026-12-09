@@ -12,10 +12,14 @@ against a local or a remote model, with an optional network sandbox.
 ## Getting Started
 
 1. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
-2. Run `docker compose build --pull --no-cache` to build fresh images
-3. Run `docker compose up --wait` to set up and start a fresh Symfony project
-4. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
-5. Run `docker compose down --remove-orphans` to stop the Docker containers.
+2. Set a unique, URL-safe `MYSQL_PASSWORD` in your shell: `export MYSQL_PASSWORD=replace-with-a-unique-secret`
+3. Add your Trefle API key to the ignored `.env.local` file as `KEY=your-api-key`
+4. Run `docker compose build --pull --no-cache` to build fresh images
+5. Run `docker compose up --wait` to set up and start a fresh Symfony project
+6. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
+7. Run `docker compose down --remove-orphans` to stop the Docker containers.
+
+Replace the example password with a unique secret using letters and digits; keep it secret and do not commit it.
 
 ## Features
 

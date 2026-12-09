@@ -24,10 +24,9 @@ Change the database image to use MySQL instead of PostgreSQL in `compose.yaml`:
      environment:
 -      POSTGRES_DB: ${POSTGRES_DB:-app}
 +      MYSQL_DATABASE: ${MYSQL_DATABASE:-app}
-       # You should definitely change the password in production
 +      MYSQL_RANDOM_ROOT_PASSWORD: "true"
 -      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-!ChangeMe!}
-+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-!ChangeMe!}
++      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set a unique MYSQL_PASSWORD}
 -      POSTGRES_USER: ${POSTGRES_USER:-app}
 +      MYSQL_USER: ${MYSQL_USER:-app}
      healthcheck:
@@ -51,7 +50,7 @@ Depending on the database configuration,
 modify the environment in the same file at `services.php.environment.DATABASE_URL`:
 
 ```yaml
-DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:-!ChangeMe!}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=${MYSQL_VERSION:-8.0.32}&charset=${MYSQL_CHARSET:-utf8mb4}
+DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:?Set a unique MYSQL_PASSWORD}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=${MYSQL_VERSION:-8.0.32}&charset=${MYSQL_CHARSET:-utf8mb4}
 ```
 
 Since we changed the port, we also have to define this in the `compose.override.yaml`:
@@ -79,10 +78,17 @@ Last but not least, we need to install the MySQL driver in `Dockerfile`:
 Change the database configuration in `.env`:
 
 ```dotenv
-DATABASE_URL=mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:-!ChangeMe!}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=${MYSQL_VERSION:-8.0.32}&charset=${MYSQL_CHARSET:-utf8mb4}
+MYSQL_PASSWORD=replace-with-a-unique-secret
+DATABASE_URL=mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=${MYSQL_VERSION:-8.0.32}&charset=${MYSQL_CHARSET:-utf8mb4}
 ```
 
 ## Final steps
+
+Export a unique password before running Compose commands:
+
+```console
+export MYSQL_PASSWORD=replace-with-a-unique-secret
+```
 
 Rebuild the Docker environment:
 
@@ -95,6 +101,10 @@ Start the services:
 ```console
 docker compose up --wait
 ```
+
+Use the same unique, URL-safe password in the `.env` setting; use letters and
+digits so it can also be used in `DATABASE_URL`. Changing the environment
+variable does not rotate credentials in an already initialized database volume.
 
 Test your setup:
 
