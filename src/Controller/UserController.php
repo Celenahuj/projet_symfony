@@ -16,7 +16,8 @@ class UserController extends AbstractController
         PlanteUtilisateurRepository $repository
     ): Response {
         $plantes = $repository->findBy([
-            'utilisateur' => $this->getUser()
+            'utilisateur' => $this->getUser(),
+            'desactive_le' => null,
         ]);
 
         return $this->render('page/profile.html.twig', [

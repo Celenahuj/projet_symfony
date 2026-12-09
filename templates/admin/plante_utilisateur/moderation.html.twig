@@ -1,0 +1,25 @@
+{% set planteUtilisateur = entity.instance %}
+{% set bloquee = planteUtilisateur.desactiveLe is not null %}
+
+<div class="d-flex align-items-center gap-2">
+    <span class="badge {{ bloquee ? 'text-bg-danger' : 'text-bg-success' }}">
+        {{ bloquee ? 'Bloquée' : 'Active' }}
+    </span>
+
+    <form
+        action="{{ path('admin_plante_utilisateur_moderate', {id: entity.primaryKeyValue}) }}"
+        method="post"
+    >
+        <input
+            type="hidden"
+            name="_token"
+            value="{{ csrf_token('moderate_plante_utilisateur_' ~ entity.primaryKeyValue) }}"
+        >
+        <button
+            type="submit"
+            class="btn btn-sm {{ bloquee ? 'btn-outline-success' : 'btn-outline-danger' }}"
+        >
+            {{ bloquee ? 'Réactiver' : 'Bloquer' }}
+        </button>
+    </form>
+</div>

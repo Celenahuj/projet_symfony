@@ -31,7 +31,8 @@ final class JardinController extends AbstractController
         PlanteUtilisateurRepository $repository
     ): Response {
         $plantes = $repository->findBy([
-            'utilisateur' => $this->getUser()
+            'utilisateur' => $this->getUser(),
+            'desactive_le' => null,
         ]);
 
         return $this->render('page/profile.html.twig', [
@@ -46,7 +47,9 @@ final class JardinController extends AbstractController
     ): Response {
         $planteUtilisateur = $repository->find($id);
 
-        if (!$planteUtilisateur || $planteUtilisateur->getUtilisateur() !== $this->getUser()) {
+        if (!$planteUtilisateur
+            || $planteUtilisateur->getUtilisateur() !== $this->getUser()
+            || $planteUtilisateur->getDesactiveLe() !== null) {
             throw $this->createNotFoundException();
         }
 
@@ -179,7 +182,9 @@ final class JardinController extends AbstractController
 
         $plante = $repository->find($id);
 
-        if (!$plante || $plante->getUtilisateur() !== $this->getUser()) {
+        if (!$plante
+            || $plante->getUtilisateur() !== $this->getUser()
+            || $plante->getDesactiveLe() !== null) {
             throw $this->createNotFoundException();
         }
 
@@ -251,7 +256,8 @@ final class JardinController extends AbstractController
     ): Response {
         $this->denyAccessUnlessGranted('ROLE_USER');
 
-        if ($planteUtilisateur->getUtilisateur() !== $this->getUser()) {
+        if ($planteUtilisateur->getUtilisateur() !== $this->getUser()
+            || $planteUtilisateur->getDesactiveLe() !== null) {
             throw $this->createAccessDeniedException();
         }
 
@@ -266,7 +272,8 @@ final class JardinController extends AbstractController
     #[Route('/jardin/plante/{id}/photo', name: 'app_photo_plante_jardin', methods: ['GET'])]
     public function photoPlanteJardin(PlanteUtilisateur $planteUtilisateur): Response
     {
-        if ($planteUtilisateur->getUtilisateur() !== $this->getUser()) {
+        if ($planteUtilisateur->getUtilisateur() !== $this->getUser()
+            || $planteUtilisateur->getDesactiveLe() !== null) {
             throw $this->createNotFoundException();
         }
 
@@ -288,7 +295,8 @@ final class JardinController extends AbstractController
         EntityManagerInterface $em,
         FormFactoryInterface $formFactory
     ): Response {
-        if ($planteUtilisateur->getUtilisateur() !== $this->getUser()) {
+        if ($planteUtilisateur->getUtilisateur() !== $this->getUser()
+            || $planteUtilisateur->getDesactiveLe() !== null) {
             throw $this->createAccessDeniedException();
         }
 
