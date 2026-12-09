@@ -37,12 +37,13 @@
             >
 
             <div>
-                <label class="mb-2 block text-sm font-medium">
+                <label for="surnom-{{ plante.id }}" class="mb-2 block text-sm font-medium">
                     Surnom de la plante
                 </label>
 
                 <input
                     type="text"
+                    id="surnom-{{ plante.id }}"
                     name="surnom"
                     required
                     maxlength="255"
@@ -52,12 +53,13 @@
             </div>
 
             <div>
-                <label class="mb-2 block text-sm font-medium">
+                <label for="photo-{{ plante.id }}" class="mb-2 block text-sm font-medium">
                     Photo personnelle
                 </label>
 
                 <input
                     type="file"
+                    id="photo-{{ plante.id }}"
                     name="photo"
                     accept="image/*"
                     required

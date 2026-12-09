@@ -42,7 +42,7 @@ class Publication
     /**
      * @var Collection<int, Commentaire>
      */
-    #[ORM\OneToMany(targetEntity: Commentaire::class, mappedBy: 'publication_id')]
+    #[ORM\OneToMany(targetEntity: Commentaire::class, mappedBy: 'publication')]
     private Collection $commentaires;
 
     public function __construct()

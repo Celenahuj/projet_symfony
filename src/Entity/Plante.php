@@ -42,9 +42,16 @@ class Plante
     #[ORM\OneToMany(targetEntity: Favori::class, mappedBy: 'plante')]
     private Collection $favoris;
 
+    /**
+     * @var Collection<int, PlanteUtilisateur>
+     */
+    #[ORM\OneToMany(targetEntity: PlanteUtilisateur::class, mappedBy: 'plante')]
+    private Collection $planteUtilisateurs;
+
     public function __construct()
     {
         $this->favoris = new ArrayCollection();
+        $this->planteUtilisateurs = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -161,6 +168,27 @@ class Plante
             if ($favori->getPlante() === $this) {
                 $favori->setPlante(null);
             }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, PlanteUtilisateur>
+     */
+    public function getPlanteUtilisateurs(): Collection
+    {
+        return $this->planteUtilisateurs;
+    }
+
+    public function addPlanteUtilisateur(PlanteUtilisateur $planteUtilisateur): static
+    {
+        if (!$this->planteUtilisateurs->contains($planteUtilisateur)) {
+            $this->planteUtilisateurs->add($planteUtilisateur);
+        }
+
+        if ($planteUtilisateur->getPlante() !== $this) {
+            $planteUtilisateur->setPlante($this);
         }
 
         return $this;

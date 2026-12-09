@@ -45,7 +45,7 @@
                 <div class="space-y-4">
 
                     <img
-                        src="{{ asset(planteUtilisateur.photoPersonnelle) }}"
+                        src="{{ path('app_photo_plante_jardin', {id: planteUtilisateur.id}) }}"
                         alt="{{ planteUtilisateur.surnom }}"
                         class="h-52 w-full rounded-2xl object-cover"
                     >
@@ -94,6 +94,7 @@
                             type="text"
                             name="surnom"
                             value="{{ planteUtilisateur.surnom }}"
+                            maxlength="255"
                             class="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
                             required
                         >
@@ -111,6 +112,7 @@
                         <textarea
                             id="notes-plante"
                             name="notesPersonnelles"
+                            maxlength="10000"
                             placeholder="Ajoutez vos conseils et observations..."
                             class="min-h-32 w-full flex-1 resize-none rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
                         >{{ planteUtilisateur.notesPersonnelles }}</textarea>
@@ -148,6 +150,7 @@
                         type="number"
                         name="frequenceArrosage"
                         min="1"
+                        max="365"
                         placeholder="3"
                         value="{{ planteUtilisateur.frequenceArrosage }}"
                         class="w-20 rounded-xl border border-gray-200 px-3 py-3 outline-none focus:border-green-600"

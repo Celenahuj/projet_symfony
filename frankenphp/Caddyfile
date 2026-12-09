@@ -22,6 +22,9 @@
 	}
 
 	root /app/public
+	route /uploads/plantes/* {
+		respond 404
+	}
 	encode zstd br gzip
 
 	mercure {

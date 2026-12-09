@@ -45,7 +45,8 @@
                     {{ form_widget(registrationForm.username, {
                         attr: {
                             class: 'block w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20',
-                            placeholder: 'Votre nom d’utilisateur'
+                            placeholder: 'Votre nom d’utilisateur',
+                            maxlength: 255
                         }
                     }) }}
 
@@ -67,7 +68,8 @@
                     {{ form_widget(registrationForm.email, {
                         attr: {
                             class: 'block w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20',
-                            placeholder: 'vous@exemple.com'
+                            placeholder: 'vous@exemple.com',
+                            maxlength: 180
                         }
                     }) }}
 
@@ -89,7 +91,8 @@
                     {{ form_widget(registrationForm.plainPassword, {
                         attr: {
                             class: 'block w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20',
-                            placeholder: '••••••••'
+                            placeholder: '12 caractères minimum',
+                            minlength: 12
                         }
                     }) }}
 

@@ -10,8 +10,8 @@ services:
       - ./:/app
       - ./frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro
       - ./frankenphp/conf.d/20-app.dev.ini:/usr/local/etc/php/app.conf.d/20-app.dev.ini:ro
-      # Keep var/ off the bind-mount for faster I/O on Mac/Windows; comment to inspect from the host.
-      - /app/var
+      # Keep var/ off the bind-mount for faster I/O on Mac/Windows.
+      - dev_var:/app/var
       # If you develop on Mac or Windows you can remove the vendor/ directory
       #  from the bind-mount for better performance by enabling the next line:
       #- /app/vendor
@@ -34,3 +34,13 @@ services:
     ports:
       - "3306"
 ###< doctrine/doctrine-bundle ###
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    restart: always
+    ports:
+      - "127.0.0.1:8081:80"
+    environment:
+      PMA_HOST: database
+
+volumes:
+  dev_var:

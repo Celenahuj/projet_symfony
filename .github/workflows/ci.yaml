@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - develop
   pull_request: ~
   workflow_dispatch: ~
 
@@ -19,6 +20,8 @@ jobs:
   tests:
     name: Tests
     runs-on: ubuntu-latest
+    env:
+      MYSQL_PASSWORD: ci-only-password
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -42,7 +45,9 @@ jobs:
       - name: Start services
         run: docker compose up --wait --no-build
       - name: Check HTTP reachability
-        run: curl -v --fail-with-body http://localhost
+        run: curl -v --insecure --fail-with-body https://localhost/
+      - name: Check application route
+        run: curl -v --insecure --fail-with-body https://localhost/login
       # Uncomment when the homepage is configured, or change the path to check
       # - name: Check HTTPS reachability
       #   run: curl -v --insecure --fail-with-body https://localhost
@@ -107,4 +112,6 @@ jobs:
           VALIDATE_CSS: true
           VALIDATE_GITHUB_ACTIONS: true
           VALIDATE_DOCKERFILE_HADOLINT: true
+          VALIDATE_CHECKOV: true
+          VALIDATE_TRIVY: true
           VALIDATE_GITLEAKS: true

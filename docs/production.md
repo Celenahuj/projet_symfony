@@ -80,19 +80,29 @@ Go into the directory containing your project (`<project-name>`),
 and start the app in production mode:
 
 ```console
+export MYSQL_PASSWORD=replace-with-a-unique-secret
+export APP_SECRET=replace-with-a-unique-secret
+export KEY=replace-with-your-trefle-api-key
+export CADDY_MERCURE_JWT_SECRET=replace-with-another-unique-secret
+
 # Build fresh production image
+SERVER_NAME=your-domain-name.example.com \
 docker compose -f compose.yaml -f compose.prod.yaml build --pull --no-cache
 
 # Start container
 SERVER_NAME=your-domain-name.example.com \
-APP_SECRET=ChangeMe \
-CADDY_MERCURE_JWT_SECRET=ChangeThisMercureHubJWTSecretKey \
 docker compose -f compose.yaml -f compose.prod.yaml up --wait
 ```
 
-Be sure to replace `your-domain-name.example.com` with your actual domain name
-and to set the values of `APP_SECRET`, `CADDY_MERCURE_JWT_SECRET`
-to cryptographically secure random values.
+Replace the example values with your actual values. Set `MYSQL_PASSWORD`,
+`APP_SECRET`, and `CADDY_MERCURE_JWT_SECRET` to unique, cryptographically secure
+values; use the Trefle key issued for your account. Do not commit any of them
+to the repository.
+Use a URL-safe `MYSQL_PASSWORD` (letters and digits) because it is also used in `DATABASE_URL`.
+When changing the password for an existing database volume, rotate the MySQL user's
+password in the database as well; changing the environment variable alone does not update it.
+Plant photos are stored in the `plant_uploads` Docker volume; include that volume in
+your backup plan.
 
 Your server is up and running, and a HTTPS certificate has been automatically
 generated for you.
@@ -111,8 +121,6 @@ run the following command:
 
 ```console
 SERVER_NAME=:80 \
-APP_SECRET=ChangeMe \
-CADDY_MERCURE_JWT_SECRET=ChangeThisMercureHubJWTSecretKey \
 docker compose -f compose.yaml -f compose.prod.yaml up --wait
 ```
 

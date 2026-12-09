@@ -53,19 +53,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var Collection<int, PlanteUtilisateur>
      */
-    #[ORM\OneToMany(targetEntity: PlanteUtilisateur::class, mappedBy: 'utilisateur_id')]
+    #[ORM\OneToMany(targetEntity: PlanteUtilisateur::class, mappedBy: 'utilisateur')]
     private Collection $planteUtilisateurs;
 
     /**
      * @var Collection<int, Publication>
      */
-    #[ORM\OneToMany(targetEntity: Publication::class, mappedBy: 'utilisateur_id')]
+    #[ORM\OneToMany(targetEntity: Publication::class, mappedBy: 'utilisateur')]
     private Collection $publications;
 
     /**
      * @var Collection<int, Commentaire>
      */
-    #[ORM\OneToMany(targetEntity: Commentaire::class, mappedBy: 'utilisateur_id')]
+    #[ORM\OneToMany(targetEntity: Commentaire::class, mappedBy: 'utilisateur')]
     private Collection $commentaires;
 
     /**
