@@ -60,7 +60,7 @@ jobs:
       # Uncomment if Doctrine ORM is installed
       # - name: Doctrine Schema Validator
       #   run: docker compose exec -T php bin/console -e test doctrine:schema:validate
-    lint:
+  lint:
     name: Lint
     runs-on: ubuntu-latest
     permissions:
