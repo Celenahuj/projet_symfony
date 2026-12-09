@@ -5,8 +5,12 @@ namespace App\Controller;
 use App\Entity\Plante;
 use App\Entity\PlanteUtilisateur;
 use App\Entity\User;
+use App\Form\PlanteUtilisateurType;
 use App\Repository\PlanteUtilisateurRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -17,8 +21,6 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Validator\Constraints\Image;
-use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 #[IsGranted('ROLE_USER')]
@@ -59,26 +61,55 @@ final class JardinController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         HttpClientInterface $client,
-        ValidatorInterface $validator,
+        FormFactoryInterface $formFactory,
         #[Autowire(env: 'KEY')] string $token
     ): Response {
-        if (!$this->isCsrfTokenValid(
-            'add_plante_' . $id,
-            $request->request->get('_token')
-        )) {
-            throw $this->createAccessDeniedException();
-        }
-
         if ($id < 1) {
             throw new BadRequestHttpException('Identifiant de plante invalide.');
         }
 
-        $surnom = $request->request->get('surnom');
-        if (!is_string($surnom) || trim($surnom) === '' || strlen(trim($surnom)) > 255) {
-            throw new BadRequestHttpException('Le surnom doit contenir entre 1 et 255 caractères.');
+        $formName = 'add_plante_' . $id;
+        $planteUtilisateur = new PlanteUtilisateur();
+        $form = $formFactory->createNamed(
+            $formName,
+            PlanteUtilisateurType::class,
+            $planteUtilisateur,
+            [
+                'for_add' => true,
+                'csrf_token_id' => $formName,
+            ]
+        );
+        $form->handleRequest($request);
+
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            $detailsResponse = $client->request(
+                'GET',
+                "https://trefle.io/api/v1/species/$id",
+                ['query' => ['token' => $token]]
+            );
+            if ($detailsResponse->getStatusCode() !== Response::HTTP_OK) {
+                throw new HttpException(Response::HTTP_BAD_GATEWAY, 'Le service de plantes est indisponible.');
+            }
+
+            $details = $detailsResponse->toArray()['data'] ?? null;
+            if (!\is_array($details)) {
+                throw new HttpException(Response::HTTP_BAD_GATEWAY, 'Le service de plantes a renvoyé une réponse invalide.');
+            }
+
+            return $this->render(
+                'page/detailTrefle.html.twig',
+                [
+                    'details' => $details,
+                    'addForm' => $form->createView(),
+                ],
+                new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY)
+            );
         }
 
-        $photo = $this->validatePhoto($request->files->get('photo'), $validator);
+        $photo = $form->get('photo')->getData();
+        if (!$photo instanceof UploadedFile) {
+            throw new BadRequestHttpException('Une photo valide est obligatoire.');
+        }
 
         $plante = $em->getRepository(Plante::class)->findOneBy([
             'idAPI' => $id
@@ -121,8 +152,6 @@ final class JardinController extends AbstractController
 
         $nomPhoto = $this->storePhoto($photo);
 
-        $planteUtilisateur = new PlanteUtilisateur();
-
         $utilisateur = $this->getUser();
         if (!$utilisateur instanceof User) {
             throw $this->createAccessDeniedException();
@@ -130,7 +159,7 @@ final class JardinController extends AbstractController
 
         $utilisateur->addPlanteUtilisateur($planteUtilisateur);
         $plante->addPlanteUtilisateur($planteUtilisateur);
-        $planteUtilisateur->setSurnom(trim((string) $surnom));
+        $planteUtilisateur->setSurnom(trim((string) $planteUtilisateur->getSurnom()));
         $planteUtilisateur->setPhotoPersonnelle($nomPhoto);
         $planteUtilisateur->setDateAjout(new \DateTime());
 
@@ -173,6 +202,7 @@ final class JardinController extends AbstractController
     public function detailTrefle(
         int $id,
         HttpClientInterface $client,
+        FormFactoryInterface $formFactory,
         #[Autowire(env: 'KEY')] string $token
     ): Response {
         if ($id < 1) {
@@ -198,13 +228,26 @@ final class JardinController extends AbstractController
             throw new HttpException(Response::HTTP_BAD_GATEWAY, 'Le service de plantes a renvoyé une réponse invalide.');
         }
 
+        $formName = 'add_plante_' . $id;
+        $addForm = $formFactory->createNamed(
+            $formName,
+            PlanteUtilisateurType::class,
+            new PlanteUtilisateur(),
+            [
+                'for_add' => true,
+                'csrf_token_id' => $formName,
+            ]
+        );
+
         return $this->render('page/detailTrefle.html.twig', [
-            'details' => $details
+            'details' => $details,
+            'addForm' => $addForm->createView(),
         ]);
     }
     #[Route('/jardin/planteJardin/{id}', name: 'app_detail_plante_jardin', methods: ['GET'])]
     public function detailPlanteJardin(
-        PlanteUtilisateur $planteUtilisateur
+        PlanteUtilisateur $planteUtilisateur,
+        FormFactoryInterface $formFactory,
     ): Response {
         $this->denyAccessUnlessGranted('ROLE_USER');
 
@@ -212,8 +255,11 @@ final class JardinController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
+        $updateForm = $this->createUpdateForm($planteUtilisateur, $formFactory);
+
         return $this->render('page/detailPlanteJardin.html.twig', [
             'planteUtilisateur' => $planteUtilisateur,
+            'updateForm' => $updateForm->createView(),
         ]);
     }
 
@@ -240,96 +286,47 @@ final class JardinController extends AbstractController
         PlanteUtilisateur $planteUtilisateur,
         Request $request,
         EntityManagerInterface $em,
-        ValidatorInterface $validator
+        FormFactoryInterface $formFactory
     ): Response {
         if ($planteUtilisateur->getUtilisateur() !== $this->getUser()) {
             throw $this->createAccessDeniedException();
         }
 
-        if (!$this->isCsrfTokenValid(
-            'update_plante_' . $planteUtilisateur->getId(),
-            $request->request->get('_token')
-        )) {
-            throw $this->createAccessDeniedException();
+        $form = $this->createUpdateForm($planteUtilisateur, $formFactory);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted()
+            && ($planteUtilisateur->getFrequenceArrosage() === null) !== ($planteUtilisateur->getUniteArrosage() === null)) {
+            $form->get('frequenceArrosage')->addError(new FormError('Indiquez à la fois une fréquence et son unité.'));
         }
 
-        $surnom = $request->request->get('surnom');
-        $notesPersonnelles = $request->request->get('notesPersonnelles');
-        $arrosage = $request->request->get('frequenceArrosage');
-        $uniteArrosage = $request->request->get('uniteArrosage');
-        $exposition = $request->request->get('exposition');
-        $dateDernierArrosage = $request->request->get('dateDernierArrosage');
-
-        if (!is_string($surnom) || trim($surnom) === '' || strlen(trim($surnom)) > 255) {
-            throw new BadRequestHttpException('Le surnom doit contenir entre 1 et 255 caractères.');
-        }
-        if (!is_string($notesPersonnelles) || strlen($notesPersonnelles) > 10000) {
-            throw new BadRequestHttpException('Les notes sont invalides ou trop longues.');
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            return $this->render(
+                'page/detailPlanteJardin.html.twig',
+                [
+                    'planteUtilisateur' => $planteUtilisateur,
+                    'updateForm' => $form->createView(),
+                ],
+                new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY)
+            );
         }
 
-        $frequence = null;
-        if ($arrosage !== null && $arrosage !== '') {
-            if (!is_string($arrosage) || !ctype_digit($arrosage)) {
-                throw new BadRequestHttpException('La fréquence d’arrosage doit être un nombre entier.');
-            }
-
-            $frequence = (int) $arrosage;
-            if ($frequence < 1 || $frequence > 365) {
-                throw new BadRequestHttpException('La fréquence d’arrosage doit être comprise entre 1 et 365.');
-            }
+        $planteUtilisateur->setSurnom(trim((string) $planteUtilisateur->getSurnom()));
+        $notesPersonnelles = trim((string) $planteUtilisateur->getNotesPersonnelles());
+        $planteUtilisateur->setNotesPersonnelles($notesPersonnelles === '' ? null : $notesPersonnelles);
+        $photo = $form->get('photo')->getData();
+        if ($photo !== null && !$photo instanceof UploadedFile) {
+            throw new BadRequestHttpException('Le fichier envoyé n’est pas une photo valide.');
         }
-
-        $unitesAutorisees = ['heure', 'jour', 'semaine', 'mois'];
-        if (!is_string($uniteArrosage)) {
-            throw new BadRequestHttpException('L’unité d’arrosage est invalide.');
-        }
-        $uniteArrosage = $uniteArrosage === '' ? null : $uniteArrosage;
-        if (($frequence === null) !== ($uniteArrosage === null)
-            || ($uniteArrosage !== null && !in_array($uniteArrosage, $unitesAutorisees, true))) {
-            throw new BadRequestHttpException('La fréquence et son unité doivent être renseignées ensemble.');
-        }
-
-        $expositionsAutorisees = ['Plein soleil', 'Lumière indirecte', 'Mi-ombre', 'Ombre'];
-        if (!is_string($exposition)) {
-            throw new BadRequestHttpException('L’exposition est invalide.');
-        }
-        $exposition = $exposition === '' ? null : $exposition;
-        if ($exposition !== null && !in_array($exposition, $expositionsAutorisees, true)) {
-            throw new BadRequestHttpException('L’exposition choisie est invalide.');
-        }
-
-        $dateArrosage = null;
-        if ($dateDernierArrosage !== null && $dateDernierArrosage !== '') {
-            if (!is_string($dateDernierArrosage)) {
-                throw new BadRequestHttpException('La date du dernier arrosage est invalide.');
-            }
-
-            $dateArrosage = \DateTimeImmutable::createFromFormat('!Y-m-d', $dateDernierArrosage);
-            $dateErrors = \DateTimeImmutable::getLastErrors();
-            if ($dateArrosage === false
-                || (is_array($dateErrors) && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
-                || $dateArrosage > new \DateTimeImmutable('today')) {
-                throw new BadRequestHttpException('La date du dernier arrosage est invalide.');
-            }
-        }
-
-        $photo = $request->files->get('photo');
-        $photo = $photo === null ? null : $this->validatePhoto($photo, $validator);
 
         $anciennePhoto = $planteUtilisateur->getPhotoPersonnelle();
-        if ($photo !== null) {
+        if ($photo instanceof UploadedFile) {
             $planteUtilisateur->setPhotoPersonnelle($this->storePhoto($photo));
         }
-        $planteUtilisateur->setSurnom(trim($surnom));
-        $planteUtilisateur->setNotesPersonnelles(trim($notesPersonnelles) ?: null);
-        $planteUtilisateur->setFrequenceArrosage($frequence);
-        $planteUtilisateur->setUniteArrosage($uniteArrosage);
-        $planteUtilisateur->setExposition($exposition);
-        $planteUtilisateur->setDateDernierArrosage($dateArrosage);
 
         $em->flush();
 
-        if ($photo !== null) {
+        if ($photo instanceof UploadedFile) {
             $this->removeStoredPhoto($anciennePhoto);
         }
 
@@ -340,21 +337,15 @@ final class JardinController extends AbstractController
         ]);
     }
 
-    private function validatePhoto(mixed $photo, ValidatorInterface $validator): UploadedFile
-    {
-        if (!$photo instanceof UploadedFile || !$photo->isValid()) {
-            throw new BadRequestHttpException('Une photo valide est obligatoire.');
-        }
-
-        $violations = $validator->validate($photo, new Image(
-            maxSize: '5M',
-            mimeTypes: ['image/jpeg', 'image/png', 'image/webp']
-        ));
-        if (count($violations) > 0) {
-            throw new BadRequestHttpException($violations[0]->getMessage());
-        }
-
-        return $photo;
+    private function createUpdateForm(
+        PlanteUtilisateur $planteUtilisateur,
+        FormFactoryInterface $formFactory,
+    ): FormInterface {
+        return $formFactory->create(
+            PlanteUtilisateurType::class,
+            $planteUtilisateur,
+            ['csrf_token_id' => 'update_plante_' . $planteUtilisateur->getId()]
+        );
     }
 
     private function storePhoto(UploadedFile $photo): string

@@ -230,7 +230,8 @@
 
 {# Popup de modification #}
 {% include 'components/popupModifierPlante.html.twig' with {
-    planteUtilisateur: planteUtilisateur
+    planteUtilisateur: planteUtilisateur,
+    updateForm: updateForm
 } only %}
 
 {% endblock %}

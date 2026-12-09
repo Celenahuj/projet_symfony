@@ -36,7 +36,8 @@
 
             {% for plante in plantes %}
                 {% include 'components/popupAjoutPlante.html.twig' with {
-                    plante: plante
+                    plante: plante,
+                    addForm: addForms[plante.id]
                 } %}
             {% endfor %}
 

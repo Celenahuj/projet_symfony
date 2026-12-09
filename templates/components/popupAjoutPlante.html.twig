@@ -1,6 +1,6 @@
 <div
     id="ajouter-{{ plante.id }}"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 target:flex"
+    class="fixed inset-0 z-50 {{ addForm.vars.submitted and not addForm.vars.valid ? 'flex' : 'hidden' }} items-center justify-center bg-black/50 p-4 target:flex"
 >
     <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl">
 
@@ -24,47 +24,23 @@
             {{ plante.common_name|default(plante.scientific_name, true) }}
         </p>
 
-        <form
-            action="{{ path('app_addplante', {id: plante.id}) }}"
-            method="POST"
-            enctype="multipart/form-data"
-            class="mt-6 space-y-5"
-        >
-            <input
-                type="hidden"
-                name="_token"
-                value="{{ csrf_token('add_plante_' ~ plante.id) }}"
-            >
+        {{ form_start(addForm, {
+            action: path('app_addplante', {id: plante.id}),
+            method: 'POST',
+            attr: {class: 'mt-6 space-y-5', enctype: 'multipart/form-data'}
+        }) }}
+            {{ form_errors(addForm) }}
 
             <div>
-                <label for="surnom-{{ plante.id }}" class="mb-2 block text-sm font-medium">
-                    Surnom de la plante
-                </label>
-
-                <input
-                    type="text"
-                    id="surnom-{{ plante.id }}"
-                    name="surnom"
-                    required
-                    maxlength="255"
-                    class="w-full rounded-xl border border-gray-200 px-4 py-3"
-                    placeholder="Ex. Mon petit chêne"
-                >
+                {{ form_label(addForm.surnom, 'Surnom de la plante', {label_attr: {class: 'mb-2 block text-sm font-medium'}}) }}
+                {{ form_widget(addForm.surnom, {attr: {class: 'w-full rounded-xl border border-gray-200 px-4 py-3', placeholder: 'Ex. Mon petit chêne'}}) }}
+                {{ form_errors(addForm.surnom) }}
             </div>
 
             <div>
-                <label for="photo-{{ plante.id }}" class="mb-2 block text-sm font-medium">
-                    Photo personnelle
-                </label>
-
-                <input
-                    type="file"
-                    id="photo-{{ plante.id }}"
-                    name="photo"
-                    accept="image/*"
-                    required
-                    class="w-full rounded-xl border border-gray-200 p-3"
-                >
+                {{ form_label(addForm.photo, 'Photo personnelle', {label_attr: {class: 'mb-2 block text-sm font-medium'}}) }}
+                {{ form_widget(addForm.photo, {attr: {class: 'w-full rounded-xl border border-gray-200 p-3', accept: 'image/jpeg,image/png,image/webp'}}) }}
+                {{ form_errors(addForm.photo) }}
             </div>
 
             <div class="flex justify-end gap-3 pt-4">
@@ -80,7 +56,7 @@
                     Ajouter au jardin
                 </button>
             </div>
-        </form>
+        {{ form_end(addForm) }}
 
     </div>
 </div>
