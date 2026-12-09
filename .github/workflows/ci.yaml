@@ -60,7 +60,7 @@ jobs:
       # Uncomment if Doctrine ORM is installed
       # - name: Doctrine Schema Validator
       #   run: docker compose exec -T php bin/console -e test doctrine:schema:validate
-  lint:
+    lint:
     name: Lint
     runs-on: ubuntu-latest
     permissions:
@@ -73,6 +73,20 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: xml, mbstring, intl, pdo_mysql
+          tools: composer
+
+      - name: Validate Composer
+        run: composer validate
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
       - name: Lint Code Base
         uses: super-linter/super-linter/slim@v8
         env:
@@ -82,3 +96,4 @@ jobs:
           VALIDATE_BIOME_FORMAT: false
           VALIDATE_BIOME_LINT: false
           VALIDATE_PYTHON_BLACK: false
+          VALIDATE_PHP_COMPOSER: false
