@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+
+    <div class="flex min-h-screen bg-white">
+        {# Barre de recherche à gauche #}
+        {% include 'components/navbar.html.twig' %}
+
+        {# Partie droite : navbar + contenu #}
+        <div class="px-8 py-8 gap-4 min-w-0 flex-1">
+
+            {% include 'components/researchbar.html.twig' %}
+
+            <div class="mt-8 columns-1 gap-4 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5">
+
+                {% for plante in plantes %}
+
+                    <div class="mb-4 break-inside-avoid">
+
+                        {% include 'components/cardPlante.html.twig' with {
+                            plante: plante,
+                            loopIndex: loop.index0
+                        } %}
+
+                    </div>
+
+                {% else %}
+
+                    <p>Aucune plante trouvée.</p>
+
+                {% endfor %}
+
+            </div>
+
+            {% for plante in plantes %}
+                {% include 'components/popupAjoutPlante.html.twig' with {
+                    plante: plante
+                } %}
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+{% endblock %}

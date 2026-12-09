@@ -1,0 +1,50 @@
+
+<div class="group relative w-full cursor-pointer">
+
+    <div class="relative overflow-hidden rounded-2xl bg-gray-100">
+
+        {% if plante.image_url is defined and plante.image_url %}
+            <img
+                src="{{ plante.image_url }}"
+                alt="{{ plante.scientific_name }}"
+                loading="lazy"
+                class="relative z-0 block h-auto max-h-96 w-full object-cover object-center"
+            >
+        {% else %}
+            <div class="flex h-64 items-center justify-center bg-gray-100">
+                <span class="text-sm text-gray-400">
+                    Aucune image
+                </span>
+            </div>
+        {% endif %}
+
+        {# Fond sombre au survol #}
+        <div class="pointer-events-none absolute inset-0 z-10 bg-transparent transition-colors duration-200 group-hover:bg-black/30"></div>
+
+        {# Boutons au survol #}
+        <div class="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-3 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
+
+            <div class="flex justify-end">
+               <a
+                    href="{{ path('app_detail_trefle', {id: plante.id}) }}"
+                    class="pointer-events-auto rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-green-800"
+                >
+                    Voir les détails
+                </a>
+            </div>
+            <a
+                href="#ajouter-{{ plante.id }}"
+                class="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl font-semibold text-gray-900 hover:bg-gray-200"
+            >
+                +
+            </a>
+        </div>
+
+    </div>
+    
+
+    <h3 class="mt-2 px-1 text-sm font-medium text-gray-900">
+        {{ plante.scientific_name }}
+    </h3>
+
+</div>

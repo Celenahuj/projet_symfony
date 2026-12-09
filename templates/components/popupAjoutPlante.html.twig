@@ -1,0 +1,84 @@
+<div
+    id="ajouter-{{ plante.id }}"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 target:flex"
+>
+    <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl">
+
+        <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold">
+                Ajouter à mon jardin
+            </h2>
+
+            <a
+                href="#"
+                aria-label="Fermer"
+                class="rounded-full p-2 text-gray-500 hover:bg-gray-100"
+            >
+                {{ ux_icon('lucide:x', {
+                    class: 'h-5 w-5'
+                }) }}
+            </a>
+        </div>
+
+        <p class="mt-2 text-sm text-gray-500">
+            {{ plante.common_name|default(plante.scientific_name, true) }}
+        </p>
+
+        <form
+            action="{{ path('app_addplante', {id: plante.id}) }}"
+            method="POST"
+            enctype="multipart/form-data"
+            class="mt-6 space-y-5"
+        >
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('add_plante_' ~ plante.id) }}"
+            >
+
+            <div>
+                <label class="mb-2 block text-sm font-medium">
+                    Surnom de la plante
+                </label>
+
+                <input
+                    type="text"
+                    name="surnom"
+                    required
+                    maxlength="255"
+                    class="w-full rounded-xl border border-gray-200 px-4 py-3"
+                    placeholder="Ex. Mon petit chêne"
+                >
+            </div>
+
+            <div>
+                <label class="mb-2 block text-sm font-medium">
+                    Photo personnelle
+                </label>
+
+                <input
+                    type="file"
+                    name="photo"
+                    accept="image/*"
+                    required
+                    class="w-full rounded-xl border border-gray-200 p-3"
+                >
+            </div>
+
+            <div class="flex justify-end gap-3 pt-4">
+                <a href="#"
+                   class="rounded-full bg-gray-100 px-5 py-3 text-sm font-semibold">
+                    Annuler
+                </a>
+
+                <button
+                    type="submit"
+                    class="rounded-full bg-green-700 px-5 py-3 text-sm font-semibold text-white"
+                >
+                    Ajouter au jardin
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>

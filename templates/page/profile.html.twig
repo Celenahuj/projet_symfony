@@ -1,0 +1,176 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block body %}
+
+    <div class="flex min-h-screen bg-white">
+        {# Barre de recherche à gauche #}
+        {% include 'components/navbar.html.twig' %}
+
+        {# Partie droite : navbar + contenu #}
+        <div class="px-8 py-8 min-w-0 flex-1">
+
+            <header class="flex items-center justify-between">
+
+                <a href="{{ path('app_home') }}"
+                class="flex items-center gap-2 rounded-full bg-gray-100 px-5 py-3 text-sm font-semibold hover:bg-gray-200">
+
+                    {{ ux_icon('lucide:arrow-left', {
+                        class: 'h-5 w-5'
+                    }) }}
+
+                    Accueil
+                </a>
+
+            </header>
+
+            <main class="mx-auto max-w-6xl px-6">
+
+                {# Informations du profil #}
+                <section class="flex flex-col items-center text-center">
+
+                    {# Avatar #}
+                    <div class="flex h-32 w-32 items-center justify-center rounded-full bg-gray-200 text-5xl font-bold text-gray-700">
+                        {% if app.user %}
+                            {{ app.user.email|first|upper }}
+                        {% else %}
+                            ?
+                        {% endif %}
+
+                    </div>
+
+                    {# Nom du profil #}
+                    <h2 class="mt-6 text-3xl font-bold text-gray-900">
+                        Mon profil
+                    </h2>
+
+                    {# Email #}
+                    <p class="mt-2 text-sm text-gray-500">
+                        {{ app.user.email }}
+                    </p>
+
+                    {# Actions #}
+                    <div class="mt-7 flex flex-wrap justify-center gap-3">
+
+                        <button type="button"
+                                class="flex items-center gap-2 rounded-full bg-gray-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-gray-700">
+
+                            {{ ux_icon('lucide:pencil', {
+                                class: 'h-4 w-4'
+                            }) }}
+
+                            Modifier le profil
+                        </button>
+
+                        <button type="button"
+                                onclick="navigator.clipboard.writeText(window.location.href)"
+                                class="flex items-center gap-2 rounded-full bg-gray-100 px-6 py-3 text-sm font-semibold text-gray-900 transition hover:bg-gray-200">
+
+                            {{ ux_icon('lucide:share-2', {
+                                class: 'h-4 w-4'
+                            }) }}
+
+                            Partager
+                        </button>
+
+                    </div>
+
+                </section>
+
+
+            {# Onglets #}
+            <section class="mt-16">
+
+                {# Navigation des onglets #}
+                <div class="flex items-center justify-center gap-10 border-b border-gray-200">
+
+                    <a href="#jardin"
+                    class="border-b-2 border-black px-4 pb-4 text-sm font-semibold text-gray-900">
+                        Mon jardin
+                    </a>
+
+                    <a href="#favoris"
+                    class="px-4 pb-4 text-sm font-semibold text-gray-500 hover:text-black">
+                        Favoris
+                    </a>
+
+                </div>
+
+                {# Mon jardin #}
+                <div id="jardin" class="py-12">
+
+                    {% if plantes is defined and plantes is not empty %}
+
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+ 
+                            {% for planteUtilisateur in plantes %}
+
+                                {% include 'components/CardJardin.html.twig' with {
+                                    planteUtilisateur: planteUtilisateur
+                                } only %}
+
+                            {% endfor %}
+                        </div>
+
+                    {% else %}
+
+                        <div class="flex flex-col items-center justify-center rounded-3xl border border-dashed border-gray-200 bg-gray-50 px-6 py-20 text-center">
+
+                            <div class="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-sm">
+                                {{ ux_icon('lucide:sprout', {
+                                    class: 'h-8 w-8 text-gray-500'
+                                }) }}
+                            </div>
+
+                            <h3 class="mt-5 text-xl font-bold text-gray-900">
+                                Ton jardin est encore vide
+                            </h3>
+
+                            <p class="mt-2 max-w-md text-sm text-gray-500">
+                                Découvre des plantes et ajoute-les à ton jardin personnel.
+                            </p>
+
+                            <a href="{{ path('app_home') }}"
+                            class="mt-6 rounded-full bg-gray-900 px-6 py-3 text-sm font-semibold text-white hover:bg-gray-700">
+                                Découvrir les plantes
+                            </a>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                {# Favoris #}
+                <div id="favoris" class="py-12">
+
+                    <div class="flex items-center justify-center gap-2 text-gray-500">
+
+                        {{ ux_icon('lucide:bookmark', {
+                            class: 'h-5 w-5'
+                        }) }}
+
+                        <p class="text-sm">
+                            Tes favoris apparaîtront ici.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            </main>
+
+
+        </div>
+
+    </div>
+
+
+</div>
+
+{% endblock %}

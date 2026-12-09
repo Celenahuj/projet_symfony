@@ -1,0 +1,236 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    {{ planteUtilisateur.surnom }}
+{% endblock %}
+
+{% block body %}
+
+<div class="flex min-h-screen bg-white">
+
+    {% include 'components/navbar.html.twig' %}
+
+    <div class="min-w-0 flex-1 px-6 py-8 lg:px-10">
+
+        <main class="mx-auto w-full">
+
+            {# Navigation #}
+            <header class="flex items-center justify-between gap-4">
+
+                <a
+                    href="{{ path('app_jardin') }}"
+                    class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-5 py-3 text-sm font-semibold hover:bg-gray-200"
+                >
+                    {{ ux_icon('lucide:arrow-left', {class: 'h-5 w-5'}) }}
+                    Mon jardin
+                </a>
+
+                <div class="flex items-center gap-3">
+
+                    <a
+                        href="#modifier-plante"
+                        class="inline-flex items-center gap-2 rounded-full bg-green-700 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800"
+                    >
+                        {{ ux_icon('lucide:pencil', {class: 'h-4 w-4'}) }}
+                        Modifier
+                    </a>
+
+                    <a
+                        href="#supprimer-plante"
+                        aria-label="Supprimer ma plante"
+                        class="flex cursor-pointer items-center justify-center rounded-full bg-white px-5 py-3 text-red-500 shadow-md transition hover:bg-red-500 hover:text-white"
+                    >
+                        {{ ux_icon('lucide:trash-2', {
+                            class: 'h-5 w-5'
+                        }) }}
+                    </a>
+
+                </div>
+
+            </header>
+
+            {# Présentation #}
+            <section class="mt-10 grid gap-8 lg:grid-cols-3">
+
+                <div class="flex items-center justify-center rounded-3xl bg-gray-50 p-5">
+
+                    {% if planteUtilisateur.photoPersonnelle %}
+                        <img
+                            src="{{ asset(planteUtilisateur.photoPersonnelle) }}"
+                            alt="{{ planteUtilisateur.surnom }}"
+                            class="max-h-96 max-w-full rounded-2xl object-contain"
+                        >
+                    {% else %}
+                        <div class="flex h-72 items-center justify-center text-gray-400">
+                            {{ ux_icon('lucide:leaf', {class: 'h-16 w-16'}) }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <div class="flex flex-col justify-center gap-5 lg:col-span-2">
+
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-widest text-green-700">
+                            MA COLLECTION PERSONNELLE
+                        </span>
+
+                        <h1 class="mt-3 text-4xl font-bold tracking-tight text-gray-900">
+                            {{ planteUtilisateur.surnom }}
+                        </h1>
+
+                        <p class="mt-2 text-gray-500">
+                            Ajoutée à mon jardin le
+                            {{ planteUtilisateur.dateAjout|date('d/m/Y') }}
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3">
+
+                        <span class="inline-flex items-center gap-2 rounded-full bg-green-50 px-4 py-2 text-sm text-green-800">
+                            {{ ux_icon('lucide:leaf', {class: 'h-4 w-4'}) }}
+                            Dans mon jardin
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            {# Entretien #}
+            <section class="mt-14">
+
+                <div class="flex items-center gap-3">
+
+                    {{ ux_icon('lucide:sprout', {
+                        class: 'h-7 w-7 text-green-700'
+                    }) }}
+
+                    <h2 class="text-2xl font-bold text-gray-900">
+                        Mes habitudes d'entretien
+                    </h2>
+
+                </div>
+
+                <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+                    <div class="rounded-3xl bg-gray-50 p-6">
+
+                        {{ ux_icon('lucide:droplets', {
+                            class: 'h-6 w-6 text-green-700'
+                        }) }}
+
+                        <p class="mt-5 text-sm text-gray-500">
+                            Fréquence d'arrosage
+                        </p>
+
+                        <p class="mt-2 text-xl font-semibold">
+                            {% if planteUtilisateur.frequenceArrosage is not null %}
+                                Tous les {{ planteUtilisateur.frequenceArrosage }} {{ planteUtilisateur.uniteArrosage }}
+                            {% else %}
+                                Non renseignée
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+                    <div class="rounded-3xl bg-gray-50 p-6">
+
+                        {{ ux_icon('lucide:sun', {
+                            class: 'h-6 w-6 text-green-700'
+                        }) }}
+
+                        <p class="mt-5 text-sm text-gray-500">
+                            Exposition
+                        </p>
+
+                        <p class="mt-2 text-xl font-semibold">
+                            {{ planteUtilisateur.exposition|default('Non renseignée', true) }}
+                        </p>
+
+                    </div>
+
+                    <div class="rounded-3xl bg-gray-50 p-6">
+
+                        {{ ux_icon('lucide:calendar-days', {
+                            class: 'h-6 w-6 text-green-700'
+                        }) }}
+
+                        <p class="mt-5 text-sm text-gray-500">
+                            Dernier arrosage
+                        </p>
+
+                        <p class="mt-2 text-xl font-semibold">
+                            {% if planteUtilisateur.dateDernierArrosage %}
+                                {{ planteUtilisateur.dateDernierArrosage|date('d/m/Y') }}
+                            {% else %}
+                                Non renseigné
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            {# Notes personnelles #}
+            <section>
+
+                <div class="mt-6 rounded-3xl bg-gray-50 p-7">
+
+                    {% if planteUtilisateur.notesPersonnelles %}
+
+                        <p class="whitespace-pre-line leading-8 text-gray-700">
+                            {{ planteUtilisateur.notesPersonnelles }}
+                        </p>
+
+                    {% else %}
+
+                        <div class="py-4 text-center">
+
+                            {{ ux_icon('lucide:notebook-pen', {
+                                class: 'mx-auto h-10 w-10 text-gray-300'
+                            }) }}
+
+                            <p class="mt-4 font-medium text-gray-700">
+                                Aucun conseil pour le moment
+                            </p>
+
+                            <p class="mt-2 text-sm text-gray-500">
+                                Ajoutez vos observations et astuces personnelles.
+                            </p>
+
+                            <a
+                                href="#modifier-plante"
+                                class="mt-5 inline-flex rounded-full bg-green-700 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800"
+                            >
+                                Ajouter mes conseils
+                            </a>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+{# Popup de suppression #}
+{% include 'components/popupSupprimerPlante.html.twig' with {
+    planteUtilisateur: planteUtilisateur
+} only %}
+
+{# Popup de modification #}
+{% include 'components/popupModifierPlante.html.twig' with {
+    planteUtilisateur: planteUtilisateur
+} only %}
+
+{% endblock %}

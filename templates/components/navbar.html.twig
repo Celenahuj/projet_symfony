@@ -1,0 +1,41 @@
+<aside class="sticky top-0 z-30 flex h-screen w-18 shrink-0 flex-col items-center border-r border-gray-200 bg-white py-8">
+
+    {# Navigation #}
+    <nav class="flex flex-col items-center gap-6">
+
+        <a href="{{ path('app_home') }}"
+           title="Accueil"
+           class="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 hover:bg-gray-200">
+            {{ ux_icon('lucide:house', {class: 'w-7 h-7'}) }}
+        </a>
+
+        <a href="#"
+           title="Explorer"
+           class="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-gray-100">
+            {{ ux_icon('lucide:compass', {class: 'w-7 h-7'}) }}
+        </a>
+
+        <a href="#"
+           title="Créer"
+           class="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-gray-100">
+            {{ ux_icon('lucide:plus-square', {class: 'w-7 h-7'}) }}
+        </a>
+
+        <a href="#"
+           title="Notifications"
+           class="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-gray-100">
+            {{ ux_icon('lucide:bell', {class: 'w-7 h-7'}) }}
+        </a>
+
+    </nav>
+
+    {# Paramètres en bas #}
+    <div class="mt-auto">
+        <a href="#"
+           title="Paramètres"
+           class="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-gray-100">
+            {{ ux_icon('lucide:settings', {class: 'w-7 h-7'}) }}
+        </a>
+    </div>
+
+</aside>

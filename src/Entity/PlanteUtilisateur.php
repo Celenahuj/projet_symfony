@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\PlanteUtilisateurRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PlanteUtilisateurRepository::class)]
@@ -40,6 +41,21 @@ class PlanteUtilisateur
      */
     #[ORM\OneToMany(targetEntity: Publication::class, mappedBy: 'plante_utilisateur')]
     private Collection $publications;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $notes_personnelles = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $frequenceArrosage = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $exposition = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $dateDernierArrosage = null;
+
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $uniteArrosage = null;
 
     public function __construct()
     {
@@ -135,7 +151,7 @@ class PlanteUtilisateur
     {
         if (!$this->publications->contains($publication)) {
             $this->publications->add($publication);
-            $publication->setPlanteUtilisateurId($this);
+            $publication->setPlanteUtilisateur($this);
         }
 
         return $this;
@@ -145,10 +161,70 @@ class PlanteUtilisateur
     {
         if ($this->publications->removeElement($publication)) {
             // set the owning side to null (unless already changed)
-            if ($publication->getPlanteUtilisateurId() === $this) {
-                $publication->setPlanteUtilisateurId(null);
+            if ($publication->getPlanteUtilisateur() === $this) {
+                $publication->setPlanteUtilisateur(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getNotesPersonnelles(): ?string
+    {
+        return $this->notes_personnelles;
+    }
+
+    public function setNotesPersonnelles(?string $notes_personnelles): static
+    {
+        $this->notes_personnelles = $notes_personnelles;
+
+        return $this;
+    }
+
+    public function getFrequenceArrosage(): ?int
+    {
+        return $this->frequenceArrosage;
+    }
+
+    public function setFrequenceArrosage(?int $frequenceArrosage): static
+    {
+        $this->frequenceArrosage = $frequenceArrosage;
+
+        return $this;
+    }
+
+    public function getExposition(): ?string
+    {
+        return $this->exposition;
+    }
+
+    public function setExposition(?string $exposition): static
+    {
+        $this->exposition = $exposition;
+
+        return $this;
+    }
+
+    public function getDateDernierArrosage(): ?\DateTimeImmutable
+    {
+        return $this->dateDernierArrosage;
+    }
+
+    public function setDateDernierArrosage(?\DateTimeImmutable $dateDernierArrosage): static
+    {
+        $this->dateDernierArrosage = $dateDernierArrosage;
+
+        return $this;
+    }
+
+    public function getUniteArrosage(): ?string
+    {
+        return $this->uniteArrosage;
+    }
+
+    public function setUniteArrosage(?string $uniteArrosage): static
+    {
+        $this->uniteArrosage = $uniteArrosage;
 
         return $this;
     }
