@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\PlanteRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PlanteRepository::class)]
@@ -30,6 +32,20 @@ class Plante
 
     #[ORM\Column(length: 255)]
     private ?string $url_image = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $idAPI = null;
+
+    /**
+     * @var Collection<int, Favori>
+     */
+    #[ORM\OneToMany(targetEntity: Favori::class, mappedBy: 'plante')]
+    private Collection $favoris;
+
+    public function __construct()
+    {
+        $this->favoris = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -104,6 +120,48 @@ class Plante
     public function setUrlImage(string $url_image): static
     {
         $this->url_image = $url_image;
+
+        return $this;
+    }
+
+    public function getIdAPI(): ?int
+    {
+        return $this->idAPI;
+    }
+
+    public function setIdAPI(?int $idAPI): static
+    {
+        $this->idAPI = $idAPI;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Favori>
+     */
+    public function getFavoris(): Collection
+    {
+        return $this->favoris;
+    }
+
+    public function addFavori(Favori $favori): static
+    {
+        if (!$this->favoris->contains($favori)) {
+            $this->favoris->add($favori);
+            $favori->setPlante($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFavori(Favori $favori): static
+    {
+        if ($this->favoris->removeElement($favori)) {
+            // set the owning side to null (unless already changed)
+            if ($favori->getPlante() === $this) {
+                $favori->setPlante(null);
+            }
+        }
 
         return $this;
     }

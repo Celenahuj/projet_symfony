@@ -1,0 +1,263 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    {{ details.common_name|default(details.scientific_name, true) }}
+{% endblock %}
+
+{% block body %}
+
+<div class="flex min-h-screen bg-white">
+
+    {% include 'components/navbar.html.twig' %}
+
+    <div class="min-w-0 flex-1 px-8 py-8">
+
+        <main>
+
+            <header class="flex items-center justify-between">
+
+                <a href="{{ path('app_home') }}"
+                class="flex items-center gap-2 rounded-full bg-gray-100 px-5 py-3 text-sm font-semibold hover:bg-gray-200">
+
+                    {{ ux_icon('lucide:arrow-left', {
+                        class: 'h-5 w-5'
+                    }) }}
+
+                    Accueil
+                </a>
+
+            </header>
+
+            {# Présentation de la plante #}
+            <section class="mt-8 grid grid-cols-2 items-start gap-10 lg:grid-cols-2">
+
+                {# Image #}
+                <div class="flex items-center justify-center rounded-3xl bg-gray-50 p-5">
+
+                    {% if details.image_url|default(null) %}
+                        <img
+                            src="{{ details.image_url }}"
+                            alt="{{ details.scientific_name }}"
+                            class="block h-auto max-h-96 max-w-full rounded-2xl object-contain"
+                        >
+                    {% else %}
+                        <div class="flex h-72 items-center justify-center text-gray-400">
+                            Aucune image disponible
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                {# Informations #}
+                <div class="flex flex-col justify-between gap-8 py-2">
+
+                    <div class="space-y-5">
+
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-widest text-green-700">
+                                Découvrir la plante
+                            </span>
+
+                            <h1 class="mt-3 text-4xl font-bold tracking-tight text-gray-900">
+                                {{ details.common_name|default(details.scientific_name, true) }}
+                            </h1>
+
+                            <p class="mt-2 text-lg italic text-gray-500">
+                                {{ details.scientific_name }}
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-4">
+
+                            {% if details.family|default(null) %}
+                                <span class="rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-700">
+                                    {{ details.family }}
+                                </span>
+                            {% endif %}
+
+                            {% for duree in details.duration|default([]) %}
+                                <span class="rounded-full bg-green-50 px-4 py-2 text-sm text-green-800">
+                                    {{ duree }}
+                                </span>
+                            {% endfor %}
+
+                        </div>
+
+                        {% if details.observations|default(null) %}
+                            <p class="text-sm leading-7 text-gray-600">
+                                {{ details.observations }}
+                            </p>
+                        {% endif %}
+
+                        {# Informations botaniques complémentaires #}
+                        {% set croissance = details.growth|default({}) %}
+                        {% set caracteristiques = details.specifications|default({}) %}
+
+                    </div>
+
+                    {# Bouton d'ajout #}
+                    <a
+                        href="#ajouter-{{ details.id }}"
+                        class="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-green-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800"
+                    >
+                        {{ ux_icon('lucide:plus', {class: 'h-5 w-5'}) }}
+                        Ajouter à mon jardin
+                    </a>
+
+                </div>
+
+            </section>
+
+            {# Descriptions Trefle #}
+            {% if croissance.description|default(null) or croissance.sowing|default(null) %}
+
+                <section class="mt-16">
+
+                    <h2 class="text-2xl font-bold">
+                        Description et plantation
+                    </h2>
+
+                    {% if croissance.description|default(null) %}
+                        <div class="mt-6 rounded-3xl bg-green-50 p-7">
+                            <h3 class="font-semibold">Description de la croissance</h3>
+                            <p class="mt-3 whitespace-pre-line leading-7 text-gray-700">
+                                {{ croissance.description }}
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    {% if croissance.sowing|default(null) %}
+                        <div class="mt-5 rounded-3xl bg-gray-50 p-7">
+                            <h3 class="font-semibold">Conseils de semis</h3>
+                            <p class="mt-3 whitespace-pre-line leading-7 text-gray-700">
+                                {{ croissance.sowing }}
+                            </p>
+                        </div>
+                    {% endif %}
+
+                </section>
+
+            {% endif %}
+
+            {# Toutes les caractéristiques #}
+            {% include 'components/donneesTrefle.html.twig' with {
+                details: details
+            } only %}
+
+            {# Galerie photos #}
+            {% set categoriesImages = {
+                flower: 'Fleurs',
+                leaf: 'Feuilles',
+                habit: 'Plante entière',
+                fruit: 'Fruits',
+                bark: 'Écorce',
+                other: 'Autres'
+            } %}
+
+            {% if details.images|default(null) %}
+
+                <section class="mt-14">
+
+                    <h2 class="text-2xl font-bold">
+                        Galerie photos
+                    </h2>
+
+                    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+                        {% for categorie, titre in categoriesImages %}
+
+                            {% for image in attribute(details.images, categorie)|default([])|slice(0, 4) %}
+
+                                {% set urlImage = image.image_url|default(image.url|default(null)) %}
+
+                                {% if urlImage %}
+
+                                    <div class="overflow-hidden rounded-2xl bg-gray-100">
+
+                                        <img
+                                            src="{{ urlImage }}"
+                                            alt="{{ titre }} - {{ details.scientific_name }}"
+                                            loading="lazy"
+                                            class="h-60 w-full object-cover"
+                                        >
+
+                                        <p class="p-3 text-sm text-gray-600">
+                                            {{ titre }}
+                                        </p>
+
+                                    </div>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+            {% endif %}
+
+            {# Sources botaniques #}
+            {% if details.sources|default([])|length > 0 %}
+
+                <section class="mt-14">
+
+                    <h2 class="text-2xl font-bold">
+                        Sources des informations
+                    </h2>
+
+                    <div class="mt-5 space-y-3">
+
+                        {% for source in details.sources %}
+
+                            <div class="rounded-2xl bg-gray-50 p-4">
+
+                                <p class="font-medium">
+                                    {{ source.name|default('Source botanique') }}
+                                </p>
+
+                                {% if source.citation|default(null) %}
+                                    <p class="mt-1 text-sm text-gray-500">
+                                        {{ source.citation }}
+                                    </p>
+                                {% endif %}
+
+                                {% if source.url|default(null) %}
+                                    <a href="{{ source.url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="mt-2 inline-block text-sm text-green-700 underline">
+                                        Consulter la source
+                                    </a>
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+            {% endif %}
+
+            <p class="mt-14 border-t pt-6 text-sm text-gray-400">
+                Informations botaniques fournies par Trefle.
+                Les indices écologiques décrivent les habitats naturels et ne constituent
+                pas des recommandations d'entretien personnalisées.
+            </p>
+
+        </main>
+
+        {# Popup d'ajout au jardin #}
+        {% include 'components/popupAjoutPlante.html.twig' with {
+            plante: details
+        } %}
+
+    </div>
+
+</div>
+
+{% endblock %}

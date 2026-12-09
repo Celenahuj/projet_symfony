@@ -151,7 +151,7 @@ class Publication
     {
         if (!$this->commentaires->contains($commentaire)) {
             $this->commentaires->add($commentaire);
-            $commentaire->setPublicationId($this);
+            $commentaire->setPublication($this);
         }
 
         return $this;
@@ -161,8 +161,8 @@ class Publication
     {
         if ($this->commentaires->removeElement($commentaire)) {
             // set the owning side to null (unless already changed)
-            if ($commentaire->getPublicationId() === $this) {
-                $commentaire->setPublicationId(null);
+            if ($commentaire->getPublication() === $this) {
+                $commentaire->setPublication(null);
             }
         }
 

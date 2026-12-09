@@ -1,0 +1,77 @@
+<div
+    id="supprimer-plante"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4 target:flex"
+>
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl md:p-8">
+
+        {# En-tête #}
+        <div class="flex items-center justify-between">
+
+            <div class="flex items-center gap-3">
+
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600">
+                    {{ ux_icon('lucide:trash-2', {
+                        class: 'h-5 w-5'
+                    }) }}
+                </div>
+
+                <h2 class="text-xl font-bold text-gray-900">
+                    Supprimer ma plante
+                </h2>
+
+            </div>
+
+            <a
+                href="#"
+                aria-label="Fermer"
+                class="rounded-full p-2 text-gray-500 hover:bg-gray-100"
+            >
+                {{ ux_icon('lucide:x', {
+                    class: 'h-5 w-5'
+                }) }}
+            </a>
+
+        </div>
+
+        {# Message de confirmation #}
+        <p class="mt-4 leading-relaxed text-gray-600">
+            Êtes-vous sûr de vouloir supprimer
+            <span class="font-semibold text-gray-900">
+                {{ planteUtilisateur.surnom ?: planteUtilisateur.plante.nom }}
+            </span>
+            de votre jardin ? Cette action est définitive.
+        </p>
+
+        {# Formulaire de suppression #}
+        <form
+            action="{{ path('app_supprimer_plante', {
+                id: planteUtilisateur.id
+            }) }}"
+            method="POST"
+            class="mt-6 flex justify-end gap-3 border-t border-gray-100 pt-5"
+        >
+
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('supprimer_plante_' ~ planteUtilisateur.id) }}"
+            >
+
+            <a
+                href="#"
+                class="rounded-xl border border-gray-200 px-5 py-2.5 text-center font-medium text-gray-700 hover:bg-gray-50"
+            >
+                Annuler
+            </a>
+
+            <button
+                type="submit"
+                class="cursor-pointer rounded-xl bg-red-600 px-6 py-2.5 font-medium text-white hover:bg-red-700"
+            >
+                Supprimer
+            </button>
+
+        </form>
+
+    </div>
+</div>

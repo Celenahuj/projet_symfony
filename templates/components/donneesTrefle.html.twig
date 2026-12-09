@@ -1,0 +1,151 @@
+{% set croissance = details.growth|default({}) %}
+{% set caracteristiques = details.specifications|default({}) %}
+{% set fleurs = details.flower|default({}) %}
+{% set feuillage = details.foliage|default({}) %}
+{% set fruits = details.fruit_or_seed|default({}) %}
+
+{% set sections = [
+    {
+        titre: 'Environnement et humidité',
+        icone: 'lucide:droplets',
+        infos: [
+            {titre: 'Humidité du sol', valeur: croissance.soil_humidity|default(null), unite: ' / 12'},
+            {titre: 'Humidité de l’air', valeur: croissance.atmospheric_humidity|default(null), unite: ' / 9'},
+            {titre: 'Luminosité', valeur: croissance.light|default(null), unite: ' / 9'},
+            {titre: 'Précipitations minimales', valeur: croissance.minimum_precipitation.mm|default(null), unite: ' mm/an'},
+            {titre: 'Précipitations maximales', valeur: croissance.maximum_precipitation.mm|default(null), unite: ' mm/an'}
+        ]
+    },
+    {
+        titre: 'Températures',
+        icone: 'lucide:thermometer',
+        infos: [
+            {titre: 'Température minimale tolérée', valeur: croissance.minimum_temperature.deg_c|default(null), unite: ' °C'},
+            {titre: 'Température maximale tolérée', valeur: croissance.maximum_temperature.deg_c|default(null), unite: ' °C'}
+        ]
+    },
+    {
+        titre: 'Sol et plantation',
+        icone: 'lucide:sprout',
+        infos: [
+            {titre: 'pH minimum', valeur: croissance.ph_minimum|default(null)},
+            {titre: 'pH maximum', valeur: croissance.ph_maximum|default(null)},
+            {titre: 'Nutriments du sol', valeur: croissance.soil_nutriments|default(null), unite: ' / 9'},
+            {titre: 'Salinité du sol', valeur: croissance.soil_salinity|default(null), unite: ' / 9'},
+            {titre: 'Texture du sol', valeur: croissance.soil_texture|default(null), unite: ' / 10'},
+            {titre: 'Profondeur des racines', valeur: croissance.minimum_root_depth.cm|default(null), unite: ' cm'},
+            {titre: 'Espacement entre les rangs', valeur: croissance.row_spacing.cm|default(null), unite: ' cm'}
+        ]
+    },
+    {
+        titre: 'Croissance',
+        icone: 'lucide:trending-up',
+        infos: [
+            {titre: 'Hauteur moyenne', valeur: caracteristiques.average_height.cm|default(null), unite: ' cm'},
+            {titre: 'Hauteur maximale', valeur: caracteristiques.maximum_height.cm|default(null), unite: ' cm'},
+            {titre: 'Étalement moyen', valeur: croissance.spread.cm|default(null), unite: ' cm'},
+            {titre: 'Vitesse de croissance', valeur: caracteristiques.growth_rate|default(null)},
+            {titre: 'Forme de croissance', valeur: caracteristiques.growth_form|default(null)},
+            {titre: 'Port de la plante', valeur: caracteristiques.growth_habit|default(null)},
+            {titre: 'Type biologique', valeur: caracteristiques.biological_type|default(null)},
+            {titre: 'Type ligneux', valeur: caracteristiques.ligneous_type|default(null)},
+            {titre: 'Forme et orientation', valeur: caracteristiques.shape_and_orientation|default(null)},
+            {titre: 'Fixation de l’azote', valeur: caracteristiques.nitrogen_fixation|default(null)},
+            {titre: 'Mois de croissance', valeur: croissance.growth_months|default([])},
+            {titre: 'Jours avant récolte', valeur: croissance.days_to_harvest|default(null)}
+        ]
+    },
+    {
+        titre: 'Floraison',
+        icone: 'lucide:flower-2',
+        infos: [
+            {titre: 'Couleurs des fleurs', valeur: fleurs.color|default([])},
+            {titre: 'Floraison visible', valeur: fleurs.conspicuous|default(null)},
+            {titre: 'Sexualité des fleurs', valeur: fleurs.sexuality|default(null)},
+            {titre: 'Type d’inflorescence', valeur: fleurs.inflorescence_type|default(null)},
+            {titre: 'Mois de floraison', valeur: croissance.bloom_months|default([])}
+        ]
+    },
+    {
+        titre: 'Feuillage',
+        icone: 'lucide:leaf',
+        infos: [
+            {titre: 'Couleurs des feuilles', valeur: feuillage.color|default([])},
+            {titre: 'Texture du feuillage', valeur: feuillage.texture|default(null)},
+            {titre: 'Feuillage persistant', valeur: feuillage.leaf_retention|default(null)}
+        ]
+    },
+    {
+        titre: 'Fruits et graines',
+        icone: 'lucide:cherry',
+        infos: [
+            {titre: 'Couleurs des fruits', valeur: fruits.color|default([])},
+            {titre: 'Forme des fruits', valeur: fruits.shape|default(null)},
+            {titre: 'Fruits visibles', valeur: fruits.conspicuous|default(null)},
+            {titre: 'Persistance des graines', valeur: fruits.seed_persistence|default(null)},
+            {titre: 'Mois de fructification', valeur: croissance.fruit_months|default([])}
+        ]
+    },
+    {
+        titre: 'Classification botanique',
+        icone: 'lucide:book-open',
+        infos: [
+            {titre: 'Famille', valeur: details.family|default(null)},
+            {titre: 'Nom commun de la famille', valeur: details.family_common_name|default(null)},
+            {titre: 'Genre', valeur: details.genus|default(null)},
+            {titre: 'Rang taxonomique', valeur: details.rank|default(null)},
+            {titre: 'Statut du nom', valeur: details.status|default(null)},
+            {titre: 'Auteur botanique', valeur: details.author|default(null)},
+            {titre: 'Année de publication', valeur: details.year|default(null)},
+            {titre: 'Référence bibliographique', valeur: details.bibliography|default(null)},
+            {titre: 'Cycle de vie', valeur: details.duration|default([])},
+            {titre: 'Parties comestibles', valeur: details.edible_part|default([])},
+            {titre: 'Comestible', valeur: details.edible|default(null)},
+            {titre: 'Toxicité', valeur: caracteristiques.toxicity|default(null)}
+        ]
+    }
+] %}
+
+{% for section in sections %}
+
+    {% set informations = [] %}
+
+    {% for info in section.infos %}
+        {% if info.valeur is not null
+            and info.valeur is not same as('')
+            and info.valeur is not same as([]) %}
+            {% set informations = informations|merge([info]) %}
+        {% endif %}
+    {% endfor %}
+
+    {% if informations|length > 0 %}
+
+        <section class="mt-14">
+
+            <div class="flex items-center gap-3">
+                {{ ux_icon(section.icone, {
+                    class: 'h-7 w-7 text-green-700'
+                }) }}
+
+                <h2 class="text-2xl font-bold text-gray-900">
+                    {{ section.titre }}
+                </h2>
+            </div>
+
+            <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+                {% for info in informations %}
+                    {% include 'components/InfoPlante.html.twig' with {
+                        titre: info.titre,
+                        valeur: info.valeur,
+                        unite: info.unite|default('')
+                    } only %}
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+{% endfor %}
