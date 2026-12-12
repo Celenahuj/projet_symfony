@@ -32,12 +32,23 @@
                     Voir les détails
                 </a>
             </div>
-            <a
-                href="#ajouter-{{ plante.id }}"
-                class="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl font-semibold text-gray-900 hover:bg-gray-200"
-            >
-                +
-            </a>
+            {% if app.user %}
+                <a
+                    href="#ajouter-{{ plante.id }}"
+                    aria-label="Ajouter {{ plante.common_name|default(plante.scientific_name, true) }} à mon jardin"
+                    class="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl font-semibold text-gray-900 hover:bg-gray-200"
+                >
+                    +
+                </a>
+            {% else %}
+                <a
+                    href="{{ path('app_login') }}"
+                    aria-label="Se connecter pour ajouter cette plante à mon jardin"
+                    class="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl font-semibold text-gray-900 hover:bg-gray-200"
+                >
+                    +
+                </a>
+            {% endif %}
         </div>
 
     </div>

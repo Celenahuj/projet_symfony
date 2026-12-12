@@ -2,27 +2,36 @@
 
 namespace App\Controller;
 
-use App\Entity\Plante;
 use App\Entity\PlanteUtilisateur;
+use App\Entity\User;
+use App\Form\PlanteUtilisateurType;
 use App\Repository\PlanteUtilisateurRepository;
+use App\Service\PlanteCatalog;
+use App\Service\PlantPhotoStorage;
+use App\Service\TrefleClient;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-#[IsGranted('ROLE_USER')]
 final class JardinController extends AbstractController
 {
+    #[IsGranted('ROLE_USER')]
     #[Route('/jardin', name: 'app_jardin')]
     public function index(
         PlanteUtilisateurRepository $repository
     ): Response {
         $plantes = $repository->findBy([
-            'utilisateur' => $this->getUser()
+            'utilisateur' => $this->getUser(),
+            'desactive_le' => null,
         ]);
 
         return $this->render('page/profile.html.twig', [
@@ -30,131 +39,84 @@ final class JardinController extends AbstractController
         ]);
     }
 
+    #[IsGranted('ROLE_USER')]
     #[Route('/jardin/plante/{id}', name: 'app_detail_plante')]
     public function detailPlante(
         int $id,
         PlanteUtilisateurRepository $repository,
-        HttpClientInterface $client,
-        #[Autowire(env: 'KEY')] string $token
     ): Response {
-
-        // Récupérer la plante du jardin
         $planteUtilisateur = $repository->find($id);
 
-        if (!$planteUtilisateur ||
-            $planteUtilisateur->getUtilisateur() !== $this->getUser()) {
+        if (!$planteUtilisateur
+            || $planteUtilisateur->getUtilisateur() !== $this->getUser()
+            || $planteUtilisateur->getDesactiveLe() !== null) {
             throw $this->createNotFoundException();
         }
 
-        // Identifiant de la plante dans Trefle
-        $idAPI = $planteUtilisateur->getPlante()->getIdAPI();
-
-        $details = [];
-
-        if ($idAPI !== null) {
-            // Récupérer les informations complètes
-            $response = $client->request(
-                'GET',
-                "https://trefle.io/api/v1/species/$idAPI",
-                [
-                    'query' => ['token' => $token]
-                ]
-            );
-
-            $details = $response->toArray()['data'];
-        }
-
-        return $this->render('page/detailPlante.html.twig', [
-            'planteUtilisateur' => $planteUtilisateur,
-            'details' => $details
+        return $this->redirectToRoute('app_detail_plante_jardin', [
+            'id' => $planteUtilisateur->getId(),
         ]);
     }
 
-
+    #[IsGranted('ROLE_USER')]
     #[Route('/addplante/{id}', name: 'app_addplante', methods: ['POST'])]
     public function addPlante(
         int $id,
         Request $request,
         EntityManagerInterface $em,
-        HttpClientInterface $client,
-        #[Autowire(env: 'KEY')] string $token
+        TrefleClient $trefleClient,
+        PlanteCatalog $planteCatalog,
+        PlantPhotoStorage $photoStorage,
+        FormFactoryInterface $formFactory,
     ): Response {
+        if ($id < 1) {
+            throw new BadRequestHttpException('Identifiant de plante invalide.');
+        }
 
-        // Vérifier le formulaire
-        if (!$this->isCsrfTokenValid(
-            'add_plante_' . $id,
-            $request->request->get('_token')
-        )) {
+        $formName = 'add_plante_' . $id;
+        $planteUtilisateur = new PlanteUtilisateur();
+        $form = $formFactory->createNamed(
+            $formName,
+            PlanteUtilisateurType::class,
+            $planteUtilisateur,
+            [
+                'for_add' => true,
+                'csrf_token_id' => $formName,
+            ]
+        );
+        $form->handleRequest($request);
+
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            $details = $trefleClient->getSpecies($id);
+
+            return $this->render(
+                'page/detailTrefle.html.twig',
+                [
+                    'details' => $details,
+                    'addForm' => $form->createView(),
+                ],
+                new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY)
+            );
+        }
+
+        $photo = $form->get('photo')->getData();
+        if (!$photo instanceof UploadedFile) {
+            throw new BadRequestHttpException('Une photo valide est obligatoire.');
+        }
+
+        $plante = $planteCatalog->findOrImportFromTrefle($id);
+
+        $nomPhoto = $photoStorage->store($photo);
+
+        $utilisateur = $this->getUser();
+        if (!$utilisateur instanceof User) {
             throw $this->createAccessDeniedException();
         }
 
-        // Récupérer le surnom
-        $surnom = $request->request->get('surnom');
-
-        // Récupérer la photo
-        $photo = $request->files->get('photo');
-
-        // Chercher la plante dans MySQL
-        $plante = $em->getRepository(Plante::class)->findOneBy([
-            'idAPI' => $id
-        ]);
-
-        if (!$plante) {
-
-            // Récupérer depuis Trefle
-            $response = $client->request(
-                'GET',
-                "https://trefle.io/api/v1/species/$id",
-                [
-                    'query' => ['token' => $token]
-                ]
-            );
-
-            $data = $response->toArray()['data'];
-
-            $plante = new Plante();
-
-            $plante->setIdAPI($id);
-            $plante->setNom(
-                $data['common_name'] ?: $data['scientific_name']
-            );
-            $plante->setEspece($data['scientific_name']);
-            $plante->setDescription('Aucune description disponible');
-            $plante->setBesoinsArrosage('Non renseigné');
-            $plante->setBesoinsLumiere('Non renseigné');
-            $plante->setUrlImage($data['image_url'] ?? '');
-
-            $em->persist($plante);
-        }
-
-        // Enregistrer la photo
-        if (!$photo || !$photo->isValid()) {
-            throw new \InvalidArgumentException('Photo manquante.');
-        }
-
-        $types = ['image/jpeg', 'image/png', 'image/webp'];
-
-        if (!in_array($photo->getMimeType(), $types, true)
-            || $photo->getSize() > 5 * 1024 * 1024) {
-            throw new \InvalidArgumentException('Photo invalide.');
-        }
-
-        $nomPhoto = uniqid() . '.' . $photo->guessExtension();
-
-        $photo->move(
-            $this->getParameter('kernel.project_dir') . '/public/uploads/plantes',
-            $nomPhoto
-        );
-
-        // Ajouter au jardin
-        $planteUtilisateur = new PlanteUtilisateur();
-
-        $planteUtilisateur->setUtilisateur($this->getUser());
+        $utilisateur->addPlanteUtilisateur($planteUtilisateur);
         $planteUtilisateur->setPlante($plante);
-        $planteUtilisateur->setSurnom(trim((string) $surnom));
-        $planteUtilisateur->setPhotoPersonnelle(
-            '/uploads/plantes/' . $nomPhoto
-        );
+        $planteUtilisateur->setSurnom(trim((string) $planteUtilisateur->getSurnom()));
+        $planteUtilisateur->setPhotoPersonnelle($nomPhoto);
         $planteUtilisateur->setDateAjout(new \DateTime());
 
         $em->persist($planteUtilisateur);
@@ -163,23 +125,24 @@ final class JardinController extends AbstractController
         return $this->redirectToRoute('app_jardin');
     }
 
+    #[IsGranted('ROLE_USER')]
     #[Route('/delete_plante/{id}', name: 'app_supprimer_plante', methods: ['POST'])]
     public function deletePlante(
         int $id,
         Request $request,
         PlanteUtilisateurRepository $repository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        PlantPhotoStorage $photoStorage,
     ): Response {
 
-        // Récupérer la plante du jardin
         $plante = $repository->find($id);
 
-        // Vérifier que la plante appartient à l'utilisateur
-        if (!$plante || $plante->getUtilisateur() !== $this->getUser()) {
+        if (!$plante
+            || $plante->getUtilisateur() !== $this->getUser()
+            || $plante->getDesactiveLe() !== null) {
             throw $this->createNotFoundException();
         }
 
-        // Vérifier le token CSRF
         if (!$this->isCsrfTokenValid(
             'supprimer_plante_' . $id,
             $request->request->get('_token')
@@ -187,9 +150,10 @@ final class JardinController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        // Supprimer la plante du jardin
+        $photoPersonnelle = $plante->getPhotoPersonnelle();
         $em->remove($plante);
         $em->flush();
+        $photoStorage->remove($photoPersonnelle);
 
         return $this->redirectToRoute('app_jardin');
     }
@@ -197,119 +161,143 @@ final class JardinController extends AbstractController
     #[Route('/plante/{id}', name: 'app_detail_trefle', methods: ['GET'])]
     public function detailTrefle(
         int $id,
-        HttpClientInterface $client,
-        #[Autowire(env: 'KEY')] string $token
+        TrefleClient $trefleClient,
+        FormFactoryInterface $formFactory,
     ): Response {
-        $response = $client->request(
-            'GET',
-            "https://trefle.io/api/v1/species/$id",
-            [
-                'query' => ['token' => $token]
-            ]
-        );
-
-        if ($response->getStatusCode() !== 200) {
-            throw $this->createNotFoundException(
-                'Plante introuvable sur Trefle.'
-            );
+        if ($id < 1) {
+            throw new BadRequestHttpException('Identifiant de plante invalide.');
         }
 
-        $details = $response->toArray()['data'];
+        $details = $trefleClient->getSpecies($id);
+
+        $addForm = null;
+        if ($this->isGranted('ROLE_USER')) {
+            $formName = 'add_plante_' . $id;
+            $addForm = $formFactory->createNamed(
+                $formName,
+                PlanteUtilisateurType::class,
+                new PlanteUtilisateur(),
+                [
+                    'for_add' => true,
+                    'csrf_token_id' => $formName,
+                ]
+            )->createView();
+        }
 
         return $this->render('page/detailTrefle.html.twig', [
-            'details' => $details
+            'details' => $details,
+            'addForm' => $addForm,
         ]);
     }
-
+    #[IsGranted('ROLE_USER')]
     #[Route('/jardin/planteJardin/{id}', name: 'app_detail_plante_jardin', methods: ['GET'])]
     public function detailPlanteJardin(
-        PlanteUtilisateur $planteUtilisateur
+        PlanteUtilisateur $planteUtilisateur,
+        FormFactoryInterface $formFactory,
     ): Response {
         $this->denyAccessUnlessGranted('ROLE_USER');
 
-        if ($planteUtilisateur->getUtilisateur() !== $this->getUser()) {
+        if ($planteUtilisateur->getUtilisateur() !== $this->getUser()
+            || $planteUtilisateur->getDesactiveLe() !== null) {
             throw $this->createAccessDeniedException();
         }
 
+        $updateForm = $this->createUpdateForm($planteUtilisateur, $formFactory);
+
         return $this->render('page/detailPlanteJardin.html.twig', [
             'planteUtilisateur' => $planteUtilisateur,
+            'updateForm' => $updateForm->createView(),
         ]);
     }
 
-    #[Route('/jardin/update/planteJardin/{id}', name: 'app_update_plante_jardin', methods: ['POST'])]
-public function updatePlanteJardin(
-    PlanteUtilisateur $planteUtilisateur,
-    Request $request,
-    EntityManagerInterface $em
-): Response {
-
-    // Vérifier que la plante appartient à l'utilisateur
-    if ($planteUtilisateur->getUtilisateur() !== $this->getUser()) {
-        throw $this->createAccessDeniedException();
-    }
-
-    // Vérifier le token CSRF
-    if (!$this->isCsrfTokenValid(
-        'update_plante_' . $planteUtilisateur->getId(),
-        $request->request->get('_token')
-    )) {
-        throw $this->createAccessDeniedException();
-    }
-
-    // Récupérer les informations du formulaire
-    $surnom = $request->request->get('surnom');
-    $notesPersonnelles = $request->request->get('notesPersonnelles');
-    $photo = $request->files->get('photo');
-    $arrosage = $request->request->get('frequenceArrosage');
-    $exposition = $request->request->get('exposition');
-    $dateDernierArrosage = $request->request->get('dateDernierArrosage');
-    $uniteArrosage = $request->request->get('uniteArrosage');
-
-    // Modifier les informations personnelles
-    $planteUtilisateur->setSurnom(trim((string) $surnom));
-    $planteUtilisateur->setNotesPersonnelles(
-        trim((string) $notesPersonnelles)
-    );
-    $planteUtilisateur->setFrequenceArrosage($arrosage);
-    $planteUtilisateur->setExposition(trim((string) $exposition));
-    $planteUtilisateur->setDateDernierArrosage(
-        $dateDernierArrosage ? new \DateTimeImmutable($dateDernierArrosage) : null
-    );
-    $planteUtilisateur->setUniteArrosage(trim((string) $uniteArrosage));
-
-    // Modifier la photo uniquement si une nouvelle est fournie
-    if ($photo !== null) {
-
-        $types = ['image/jpeg', 'image/png', 'image/webp'];
-
-        if (
-            !$photo->isValid()
-            || !in_array($photo->getMimeType(), $types, true)
-            || $photo->getSize() > 5 * 1024 * 1024
-        ) {
-            throw new \InvalidArgumentException('Photo invalide.');
+    #[IsGranted('ROLE_USER')]
+    #[Route('/jardin/plante/{id}/photo', name: 'app_photo_plante_jardin', methods: ['GET'])]
+    public function photoPlanteJardin(PlanteUtilisateur $planteUtilisateur, PlantPhotoStorage $photoStorage): Response
+    {
+        if ($planteUtilisateur->getUtilisateur() !== $this->getUser()
+            || $planteUtilisateur->getDesactiveLe() !== null) {
+            throw $this->createNotFoundException();
         }
 
-        $nomPhoto = uniqid() . '.' . $photo->guessExtension();
+        $photoPath = $photoStorage->resolve($planteUtilisateur->getPhotoPersonnelle());
+        if ($photoPath === null) {
+            throw $this->createNotFoundException('Photo introuvable.');
+        }
 
-        $photo->move(
-            $this->getParameter('kernel.project_dir') . '/public/uploads/plantes',
-            $nomPhoto
-        );
+        $response = $this->file($photoPath, null, ResponseHeaderBag::DISPOSITION_INLINE);
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
 
-        $planteUtilisateur->setPhotoPersonnelle(
-            '/uploads/plantes/' . $nomPhoto
-        );
+        return $response;
     }
 
-    // Enregistrer les modifications
-    $em->flush();
+    #[IsGranted('ROLE_USER')]
+    #[Route('/jardin/update/planteJardin/{id}', name: 'app_update_plante_jardin', methods: ['POST'])]
+    public function updatePlanteJardin(
+        PlanteUtilisateur $planteUtilisateur,
+        Request $request,
+        EntityManagerInterface $em,
+        FormFactoryInterface $formFactory,
+        PlantPhotoStorage $photoStorage,
+    ): Response {
+        if ($planteUtilisateur->getUtilisateur() !== $this->getUser()
+            || $planteUtilisateur->getDesactiveLe() !== null) {
+            throw $this->createAccessDeniedException();
+        }
 
-    $this->addFlash('success', 'Votre plante a bien été modifiée.');
+        $form = $this->createUpdateForm($planteUtilisateur, $formFactory);
+        $form->handleRequest($request);
 
-    return $this->redirectToRoute('app_detail_plante_jardin', [
-        'id' => $planteUtilisateur->getId()
-    ]);
-}
+        if ($form->isSubmitted()
+            && ($planteUtilisateur->getFrequenceArrosage() === null) !== ($planteUtilisateur->getUniteArrosage() === null)) {
+            $form->get('frequenceArrosage')->addError(new FormError('Indiquez à la fois une fréquence et son unité.'));
+        }
+
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            return $this->render(
+                'page/detailPlanteJardin.html.twig',
+                [
+                    'planteUtilisateur' => $planteUtilisateur,
+                    'updateForm' => $form->createView(),
+                ],
+                new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY)
+            );
+        }
+
+        $planteUtilisateur->setSurnom(trim((string) $planteUtilisateur->getSurnom()));
+        $notesPersonnelles = trim((string) $planteUtilisateur->getNotesPersonnelles());
+        $planteUtilisateur->setNotesPersonnelles($notesPersonnelles === '' ? null : $notesPersonnelles);
+        $photo = $form->get('photo')->getData();
+        if ($photo !== null && !$photo instanceof UploadedFile) {
+            throw new BadRequestHttpException('Le fichier envoyé n’est pas une photo valide.');
+        }
+
+        $anciennePhoto = $planteUtilisateur->getPhotoPersonnelle();
+        if ($photo instanceof UploadedFile) {
+            $planteUtilisateur->setPhotoPersonnelle($photoStorage->store($photo));
+        }
+
+        $em->flush();
+
+        if ($photo instanceof UploadedFile) {
+            $photoStorage->remove($anciennePhoto);
+        }
+
+        $this->addFlash('success', 'Votre plante a bien été modifiée.');
+
+        return $this->redirectToRoute('app_detail_plante_jardin', [
+            'id' => $planteUtilisateur->getId()
+        ]);
+    }
+
+    private function createUpdateForm(
+        PlanteUtilisateur $planteUtilisateur,
+        FormFactoryInterface $formFactory,
+    ): FormInterface {
+        return $formFactory->create(
+            PlanteUtilisateurType::class,
+            $planteUtilisateur,
+            ['csrf_token_id' => 'update_plante_' . $planteUtilisateur->getId()]
+        );
+    }
 
 }

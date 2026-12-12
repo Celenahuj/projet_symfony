@@ -12,10 +12,14 @@ against a local or a remote model, with an optional network sandbox.
 ## Getting Started
 
 1. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
-2. Run `docker compose build --pull --no-cache` to build fresh images
-3. Run `docker compose up --wait` to set up and start a fresh Symfony project
-4. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
-5. Run `docker compose down --remove-orphans` to stop the Docker containers.
+2. Add your Trefle API key to the ignored `.env.local` file as `KEY=your-api-key`
+3. Run `docker compose build --pull --no-cache` to build fresh images
+4. Run `docker compose up --wait` to set up and start a fresh Symfony project
+5. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
+6. Run `docker compose down --remove-orphans` to stop the Docker containers.
+
+The development database uses `MYSQL_PASSWORD=app` by default. Override it in your local environment if needed.
+The home page searches plants already stored in the catalogue; use **Explorer** to search Trefle and add new plants.
 
 ## Features
 

@@ -16,28 +16,22 @@ class PlanteRepository extends ServiceEntityRepository
         parent::__construct($registry, Plante::class);
     }
 
-//    /**
-//     * @return Plante[] Returns an array of Plante objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('p.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * @return list<Plante>
+     */
+    public function searchCatalog(string $query, int $limit = 60): array
+    {
+        $queryBuilder = $this->createQueryBuilder('plante')
+            ->andWhere('plante.idAPI IS NOT NULL')
+            ->orderBy('plante.nom', 'ASC')
+            ->setMaxResults($limit);
 
-//    public function findOneBySomeField($value): ?Plante
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        if ('' !== $query) {
+            $queryBuilder
+                ->andWhere('LOWER(plante.nom) LIKE LOWER(:query) OR LOWER(plante.espece) LIKE LOWER(:query)')
+                ->setParameter('query', '%' . $query . '%');
+        }
+
+        return $queryBuilder->getQuery()->getResult();
+    }
 }

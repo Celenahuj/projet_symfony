@@ -7,6 +7,16 @@ services:
       context: .
       target: frankenphp_prod
     environment:
-      APP_SECRET: ${APP_SECRET}
-      MERCURE_PUBLISHER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET}
-      MERCURE_SUBSCRIBER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET}
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET before starting production}
+      KEY: ${KEY:?Set KEY before starting production}
+      DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD_PROD:?Set MYSQL_PASSWORD_PROD before starting production}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=${MYSQL_VERSION:-8.0.32}&charset=${MYSQL_CHARSET:-utf8}
+      MERCURE_PUBLISHER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET:?Set CADDY_MERCURE_JWT_SECRET before starting production}
+      MERCURE_SUBSCRIBER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET:?Set CADDY_MERCURE_JWT_SECRET before starting production}
+    volumes:
+      - plant_uploads:/app/var/uploads
+  database:
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD_PROD:?Set MYSQL_PASSWORD_PROD before starting production}
+
+volumes:
+  plant_uploads:

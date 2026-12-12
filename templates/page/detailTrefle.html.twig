@@ -29,7 +29,7 @@
             </header>
 
             {# Présentation de la plante #}
-            <section class="mt-8 grid grid-cols-2 items-start gap-10 lg:grid-cols-2">
+            <section class="mt-8 grid grid-cols-1 items-start gap-6 sm:grid-cols-2 lg:gap-10">
 
                 {# Image #}
                 <div class="flex items-center justify-center rounded-3xl bg-gray-50 p-5">
@@ -96,13 +96,22 @@
                     </div>
 
                     {# Bouton d'ajout #}
-                    <a
-                        href="#ajouter-{{ details.id }}"
-                        class="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-green-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800"
-                    >
-                        {{ ux_icon('lucide:plus', {class: 'h-5 w-5'}) }}
-                        Ajouter à mon jardin
-                    </a>
+                    {% if app.user %}
+                        <a
+                            href="#ajouter-{{ details.id }}"
+                            class="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-green-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800"
+                        >
+                            {{ ux_icon('lucide:plus', {class: 'h-5 w-5'}) }}
+                            Ajouter à mon jardin
+                        </a>
+                    {% else %}
+                        <a
+                            href="{{ path('app_login') }}"
+                            class="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-green-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-green-800"
+                        >
+                            Se connecter pour ajouter cette plante
+                        </a>
+                    {% endif %}
 
                 </div>
 
@@ -224,7 +233,7 @@
                                     </p>
                                 {% endif %}
 
-                                {% if source.url|default(null) %}
+                                {% if source.url|default('') starts with 'https://' %}
                                     <a href="{{ source.url }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
@@ -252,9 +261,12 @@
         </main>
 
         {# Popup d'ajout au jardin #}
-        {% include 'components/popupAjoutPlante.html.twig' with {
-            plante: details
-        } %}
+        {% if app.user and addForm %}
+            {% include 'components/popupAjoutPlante.html.twig' with {
+                plante: details,
+                addForm: addForm
+            } only %}
+        {% endif %}
 
     </div>
 

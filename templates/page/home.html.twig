@@ -11,34 +11,56 @@
         {# Partie droite : navbar + contenu #}
         <div class="px-8 py-8 gap-4 min-w-0 flex-1">
 
-            {% include 'components/researchbar.html.twig' %}
+            {% include 'components/researchbar.html.twig' with {
+                searchRoute: 'app_home',
+                query: query
+            } only %}
 
-            <div class="mt-8 columns-1 gap-4 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5">
-
-                {% for plante in plantes %}
-
-                    <div class="mb-4 break-inside-avoid">
-
-                        {% include 'components/cardPlante.html.twig' with {
-                            plante: plante,
-                            loopIndex: loop.index0
-                        } %}
-
-                    </div>
-
-                {% else %}
-
-                    <p>Aucune plante trouvée.</p>
-
-                {% endfor %}
-
+            <div class="mt-8 flex items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Catalogue des plantes</h1>
+                    <p class="mt-1 text-sm text-gray-500">Les plantes déjà enregistrées dans le catalogue.</p>
+                </div>
+                <a href="{{ path('app_explorer') }}" class="shrink-0 rounded-full bg-green-700 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800">
+                    Explorer Trefle
+                </a>
             </div>
 
-            {% for plante in plantes %}
-                {% include 'components/popupAjoutPlante.html.twig' with {
-                    plante: plante
-                } %}
-            {% endfor %}
+            <div class="mt-8 columns-1 gap-4 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5">
+                {% for plante in plantes %}
+                    <div class="mb-4 break-inside-avoid">
+                        {% include 'components/cardPlanteCatalogue.html.twig' with {plante: plante} only %}
+                    </div>
+                {% else %}
+                    <div class="rounded-2xl bg-gray-50 p-8 text-center">
+                        <p class="text-gray-700">
+                            {% if query %}
+                                Aucune plante du catalogue ne correspond à « {{ query }} ».
+                            {% else %}
+                                Le catalogue est vide pour le moment.
+                            {% endif %}
+                        </p>
+                        <a href="{{ path('app_explorer') }}" class="mt-4 inline-block font-semibold text-green-700 hover:text-green-800">
+                            Rechercher une plante sur Trefle
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if app.user %}
+                {% for plante in plantes %}
+                    {% set treflePlante = {
+                        id: plante.idAPI,
+                        common_name: plante.nom,
+                        scientific_name: plante.espece,
+                        image_url: plante.urlImage
+                    } %}
+                    {% include 'components/popupAjoutPlante.html.twig' with {
+                        plante: treflePlante,
+                        addForm: addForms[plante.idAPI]
+                    } only %}
+                {% endfor %}
+            {% endif %}
 
         </div>
 

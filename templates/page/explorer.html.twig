@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Explorer les plantes{% endblock %}
+
+{% block body %}
+    <div class="flex min-h-screen bg-white">
+        {% include 'components/navbar.html.twig' %}
+
+        <div class="min-w-0 flex-1 px-8 py-8">
+            {% include 'components/researchbar.html.twig' with {
+                searchRoute: 'app_explorer',
+                query: query
+            } only %}
+
+            <div class="mt-8">
+                <h1 class="text-2xl font-bold text-gray-900">Explorer Trefle</h1>
+                <p class="mt-1 text-sm text-gray-500">Recherche les espèces disponibles sur Trefle.</p>
+            </div>
+
+            {% if query is empty %}
+                <p class="mt-8 rounded-2xl bg-gray-50 p-8 text-center text-gray-600">
+                    Saisis un nom de plante pour lancer la recherche.
+                </p>
+            {% else %}
+                <div class="mt-8 columns-1 gap-4 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5">
+                    {% for plante in plantes %}
+                        <div class="mb-4 break-inside-avoid">
+                            {% include 'components/cardPlante.html.twig' with {plante: plante} only %}
+                        </div>
+                    {% else %}
+                        <p>Aucune plante trouvée sur Trefle.</p>
+                    {% endfor %}
+                </div>
+
+                {% if app.user %}
+                    {% for plante in plantes %}
+                        {% if plante.id is defined and addForms[plante.id] is defined %}
+                            {% include 'components/popupAjoutPlante.html.twig' with {
+                                plante: plante,
+                                addForm: addForms[plante.id]
+                            } only %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

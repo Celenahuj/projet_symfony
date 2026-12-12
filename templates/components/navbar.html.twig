@@ -9,33 +9,20 @@
             {{ ux_icon('lucide:house', {class: 'w-7 h-7'}) }}
         </a>
 
-        <a href="#"
+        <a href="{{ path('app_explorer') }}"
            title="Explorer"
            class="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-gray-100">
             {{ ux_icon('lucide:compass', {class: 'w-7 h-7'}) }}
         </a>
 
-        <a href="#"
-           title="Créer"
-           class="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-gray-100">
-            {{ ux_icon('lucide:plus-square', {class: 'w-7 h-7'}) }}
-        </a>
-
-        <a href="#"
-           title="Notifications"
-           class="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-gray-100">
-            {{ ux_icon('lucide:bell', {class: 'w-7 h-7'}) }}
-        </a>
+        {% if app.user %}
+            <a href="{{ path('app_jardin') }}"
+               title="Mon jardin"
+               class="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-gray-100">
+                {{ ux_icon('lucide:sprout', {class: 'w-7 h-7'}) }}
+            </a>
+        {% endif %}
 
     </nav>
-
-    {# Paramètres en bas #}
-    <div class="mt-auto">
-        <a href="#"
-           title="Paramètres"
-           class="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-gray-100">
-            {{ ux_icon('lucide:settings', {class: 'w-7 h-7'}) }}
-        </a>
-    </div>
 
 </aside>

@@ -55,16 +55,6 @@
                     <div class="mt-7 flex flex-wrap justify-center gap-3">
 
                         <button type="button"
-                                class="flex items-center gap-2 rounded-full bg-gray-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-gray-700">
-
-                            {{ ux_icon('lucide:pencil', {
-                                class: 'h-4 w-4'
-                            }) }}
-
-                            Modifier le profil
-                        </button>
-
-                        <button type="button"
                                 onclick="navigator.clipboard.writeText(window.location.href)"
                                 class="flex items-center gap-2 rounded-full bg-gray-100 px-6 py-3 text-sm font-semibold text-gray-900 transition hover:bg-gray-200">
 
@@ -83,23 +73,8 @@
             {# Onglets #}
             <section class="mt-16">
 
-                {# Navigation des onglets #}
-                <div class="flex items-center justify-center gap-10 border-b border-gray-200">
-
-                    <a href="#jardin"
-                    class="border-b-2 border-black px-4 pb-4 text-sm font-semibold text-gray-900">
-                        Mon jardin
-                    </a>
-
-                    <a href="#favoris"
-                    class="px-4 pb-4 text-sm font-semibold text-gray-500 hover:text-black">
-                        Favoris
-                    </a>
-
-                </div>
-
                 {# Mon jardin #}
-                <div id="jardin" class="py-12">
+                <div class="py-12">
 
                     {% if plantes is defined and plantes is not empty %}
 
@@ -107,7 +82,7 @@
  
                             {% for planteUtilisateur in plantes %}
 
-                                {% include 'components/CardJardin.html.twig' with {
+                                {% include 'components/cardJardin.html.twig' with {
                                     planteUtilisateur: planteUtilisateur
                                 } only %}
 
@@ -140,23 +115,6 @@
                         </div>
 
                     {% endif %}
-
-                </div>
-
-                {# Favoris #}
-                <div id="favoris" class="py-12">
-
-                    <div class="flex items-center justify-center gap-2 text-gray-500">
-
-                        {{ ux_icon('lucide:bookmark', {
-                            class: 'h-5 w-5'
-                        }) }}
-
-                        <p class="text-sm">
-                            Tes favoris apparaîtront ici.
-                        </p>
-
-                    </div>
 
                 </div>
 

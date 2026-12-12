@@ -1,6 +1,5 @@
 <div class="flex gap-4">
-    {# Recherche #}
-    <div class="flex h-14 flex-1 items-center gap-3 rounded-2xl bg-[#e9e9e5] px-5">
+    <form method="get" action="{{ path(searchRoute|default('app_home')) }}" class="flex h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl bg-[#e9e9e5] px-5">
 
         {{ ux_icon('lucide:search', {
             class: 'h-6 w-6 shrink-0 text-gray-500'
@@ -8,13 +7,17 @@
 
         <input
             type="search"
-            name="search"
-            placeholder="Rechercher des inspirations..."
-            aria-label="Rechercher"
+            name="q"
+            value="{{ query|default('') }}"
+            placeholder="Rechercher des plantes..."
+            aria-label="Rechercher des plantes"
             class="w-full bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-500"
         >
 
-    </div>
+        <button type="submit" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100">
+            Rechercher
+        </button>
+    </form>
 
     {# Profil utilisateur #}
     <details class="group relative shrink-0">
